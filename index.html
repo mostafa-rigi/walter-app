@@ -181,15 +181,18 @@ input[type=file]{padding:10px}
   <section class="view active" id="view-home">
     <div class="hero">
       <h1 id="greeting">سلام، خوش اومدی</h1>
-      <p>اینجا چند کار کاربردی یه‌جا جمع شده: ساخت داستان انیمه، ترجمه، ساخت متن و ابزارهای فایل. هر بخش رو باز کن و همون‌جا استفاده‌ش کن.</p>
-      <div class="backchat">
-        <button class="btn" style="flex:1" onclick="openWalterChat()">برگشت به چت والتر</button>
+      <p>این برنامه مستقیم به والتر وصله. سؤالت رو همین‌جا بپرس یا از بخش‌ها استفاده کن؛ جواب والتر داخل همین برنامه برمی‌گرده.</p>
+      <div class="card" style="text-align:right">
+        <label for="askText" style="margin-top:0">از والتر بپرس</label>
+        <textarea id="askText" rows="3" placeholder="سؤالت رو اینجا بنویس..."></textarea>
+        <button class="btn btn-block mt" id="askBtn" onclick="walterAsk()">بفرست برای والتر</button>
+        <div class="outbox mt hidden" id="askOut"></div>
       </div>
     </div>
     <div class="grid">
       <button class="navcard" onclick="showView('translate')">
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#7c6cff" stroke-width="1.8"><path d="M4 5h9M8.5 3v2c0 4-2.2 7.4-4.5 9M6 8.5c1 2.3 3 4.7 5.5 6M13 21l4.5-10L22 21M14.8 17h5.4"/></svg></span>
-        <b>ترجمه</b><span>متن و زبان‌ها رو انتخاب کن و ترجمه رو توی گوگل ترنسلیت باز کن</span>
+        <b>ترجمه</b><span>متن رو بده، والتر همین‌جا ترجمه‌ش می‌کنه</span>
       </button>
       <button class="navcard" onclick="showView('textgen')">
         <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#f5b942" stroke-width="1.8"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg></span>
@@ -204,13 +207,13 @@ input[type=file]{padding:10px}
         <b>ساخت انیمه</b><span>صحنه و شخصیت‌هات رو بنویس، برنامه ازش داستان تصویری متحرک می‌سازه؛ با پخش مبارزه و دانلود پوستر</span>
       </button>
     </div>
-    <p class="small mt" style="text-align:center">همه ابزارها داخل همین صفحه و روی گوشی خودت کار می‌کنن و چیزی جایی فرستاده نمی‌شه. فقط بخش ترجمه، وقتی خودت دکمه‌ش رو بزنی، متن رو توی گوگل ترنسلیت باز می‌کنه.</p>
+    <p class="small mt" style="text-align:center">بخش‌های اصلی آنلاین و وصل به والترن و جواب داخل همین برنامه میاد. ابزارهای کوچیک مثل ماشین حساب و QR همون لحظه داخل صفحه کار می‌کنن.</p>
   </section>
 
   <!-- ===== TRANSLATE ===== -->
   <section class="view" id="view-translate">
     <h2 class="sec-title">ترجمه</h2>
-    <p class="sec-sub">ترجمه داخل این صفحه انجام نمی‌شه. متن و زبان‌ها رو اینجا انتخاب می‌کنی و با دکمه زیر، ترجمه توی گوگل ترنسلیت باز می‌شه و اونجا می‌بینیش.</p>
+    <p class="sec-sub">متن و زبان‌ها رو انتخاب کن؛ والتر ترجمه رو داخل همین برنامه برمی‌گردونه.</p>
     <div class="card">
       <div class="row">
         <div>
@@ -239,7 +242,8 @@ input[type=file]{padding:10px}
       </div>
       <label for="srcText">متن</label>
       <textarea id="srcText" rows="4" placeholder="متنی که می‌خوای ترجمه بشه رو اینجا بنویس..."></textarea>
-      <button class="btn btn-block mt" id="translateBtn" onclick="openGoogleTranslate()">باز کردن ترجمه در گوگل ترنسلیت</button>
+      <button class="btn btn-block mt" id="translateBtn" onclick="walterTranslate()">ترجمه کن</button>
+      <div class="outbox mt hidden" id="transOut"></div>
       <div class="row mt">
         <button class="btn-ghost btn" onclick="copyText(document.getElementById('srcText').value,'متن کپی شد')">کپی متن</button>
         <button class="btn-ghost btn" onclick="clearTranslate()">پاک کردن</button>
@@ -251,7 +255,7 @@ input[type=file]{padding:10px}
   <!-- ===== TEXT GEN ===== -->
   <section class="view" id="view-textgen">
     <h2 class="sec-title">ساخت متن و ایده</h2>
-    <p class="sec-sub">موضوع و لحن رو بده، چهار خروجی متفاوت می‌گیری. هر بار دکمه رو بزنی، متن‌های تازه ساخته می‌شه.</p>
+    <p class="sec-sub">موضوع و لحن رو بده؛ والتر داخل همین برنامه کپشن و ایده و متن و اسم می‌سازه.</p>
     <div class="card">
       <label for="topicInput" style="margin-top:0">موضوع</label>
       <input id="topicInput" type="text" placeholder="مثلاً: انیمه، فوتبال، کتاب خواندن، سفر...">
@@ -264,7 +268,8 @@ input[type=file]{padding:10px}
         <option value="calm">آروم و شاعرانه</option>
         <option value="ad">تبلیغاتی</option>
       </select>
-      <button class="btn btn-block mt" onclick="generateTexts()">بساز</button>
+      <button class="btn btn-block mt" id="genBtn" onclick="walterTextGen()">بساز</button>
+      <div class="outbox mt hidden" id="genOut"></div>
       <div class="msg err" id="genErr"></div>
     </div>
     <div id="genResults" class="hidden">
@@ -272,7 +277,7 @@ input[type=file]{padding:10px}
       <div class="card"><h3>ایده داستان</h3><div class="outbox" id="outStory"></div><button class="btn-ghost btn btn-sm mt" onclick="copyText(document.getElementById('outStory').textContent,'ایده داستان کپی شد')">کپی</button></div>
       <div class="card"><h3>متن کوتاه</h3><div class="outbox" id="outShort"></div><button class="btn-ghost btn btn-sm mt" onclick="copyText(document.getElementById('outShort').textContent,'متن کوتاه کپی شد')">کپی</button></div>
       <div class="card"><h3>اسم‌های پیشنهادی</h3><div class="outbox" id="outNames"></div><button class="btn-ghost btn btn-sm mt" onclick="copyText(document.getElementById('outNames').textContent,'اسم‌ها کپی شد')">کپی</button></div>
-      <button class="btn-purple btn btn-block" onclick="generateTexts()">دوباره بساز، متن تازه می‌خوام</button>
+      <button class="btn-purple btn btn-block" onclick="walterTextGen()">دوباره بساز، متن تازه می‌خوام</button>
     </div>
   </section>
 
@@ -361,7 +366,7 @@ input[type=file]{padding:10px}
     <h2 class="sec-title">ساخت انیمه</h2>
     <p class="sec-sub">صحنه‌ت رو بنویس؛ برنامه ازش یه داستان تصویری متحرک داخل همین صفحه می‌سازه.</p>
     <div class="card" style="border-color:#5c3a54">
-      <p class="desc" style="margin:0">راستش رو بگم: این بخش داستان تصویری متحرک داخل برنامه‌ست، نه ویدیوی واقعی ساخته‌شده با هوش مصنوعی. برای ویدیوی واقعی، متن صحنه رو کپی کن و تو چت برای والتر بفرست.</p>
+      <p class="desc" style="margin:0">صحنه رو بنویس؛ داستان تصویری همین‌جا ساخته می‌شه و با دکمه «بفرست برای والتر» خود والتر هم داستان کامل صحنه رو داخل همین برنامه برات می‌نویسه.</p>
     </div>
     <div class="card">
       <label for="anScene" style="margin-top:0">صحنه چیه؟ (موضوع این قسمت)</label>
@@ -376,7 +381,9 @@ input[type=file]{padding:10px}
       <input id="anP1" type="text" placeholder="مثلاً: مشت آذرخش — «تسلیم نمی‌شم!»">
       <label for="anP2">جمله یا قدرت شخصیت دوم</label>
       <input id="anP2" type="text" placeholder="مثلاً: دیوار سایه — «اول از من رد شو!»">
-      <button class="btn btn-block mt" style="background:#c7519c;color:#fff" onclick="buildAnime()">داستان رو بساز</button>
+      <button class="btn btn-block mt" style="background:#c7519c;color:#fff" onclick="buildAnime()">داستان تصویری رو بساز</button>
+      <button class="btn btn-block mt" id="animeWalterBtn" onclick="walterAnime()">بفرست برای والتر، داستان کاملش رو بنویسه</button>
+      <div class="outbox mt hidden" id="animeOut"></div>
       <div class="msg err" id="anErr"></div>
     </div>
 
@@ -1012,6 +1019,105 @@ function drawPosterFighter(x,cx,cy,color,hair,dir){
   x.strokeStyle='#23263a'; x.lineWidth=24; x.beginPath(); x.moveTo(-22,80); x.lineTo(-30,190); x.stroke();
   x.beginPath(); x.moveTo(22,80); x.lineTo(34,190); x.stroke();
   x.restore();
+}
+
+/* ---------- Walter online (MQTT over secure WebSocket) ---------- */
+var WALTER_NS = 'walterapp-2deda105d0e86460189e1c0f';
+function mqttPacket(type, payload){
+  var out=[type], n=payload.length;
+  do { var d=n%128; n=Math.floor(n/128); if(n>0) d|=128; out.push(d); } while(n>0);
+  return new Uint8Array(out.concat(Array.prototype.slice.call(payload)));
+}
+function mqttStr(s){
+  var b=new TextEncoder().encode(s);
+  return [Math.floor(b.length/256), b.length%256].concat(Array.prototype.slice.call(b));
+}
+function askWalter(kind, text, outEl, btn){
+  outEl.classList.remove('hidden');
+  outEl.textContent='والتر دارد جواب می‌دهد…';
+  if(btn) btn.disabled=true;
+  var jobId='j'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  var ws, done=false, retry=null, buf=new Uint8Array(0);
+  function finish(msg){ if(done) return; done=true; clearInterval(retry);
+    outEl.textContent=msg; if(btn) btn.disabled=false; try{ws.close();}catch(e){} }
+  try { ws=new WebSocket('wss://broker.emqx.io:8084/mqtt','mqtt'); }
+  catch(e){ finish('اتصال به والتر برقرار نشد. اینترنتت رو چک کن و دوباره بزن.'); return; }
+  ws.binaryType='arraybuffer';
+  var payload=JSON.stringify({id:jobId, kind:kind, text:text,
+    initData:(tg && tg.initData) ? tg.initData : ''});
+  function publishJob(){
+    if(ws.readyState===1)
+      ws.send(mqttPacket(0x30, mqttStr(WALTER_NS+'/jobs')
+        .concat(Array.prototype.slice.call(new TextEncoder().encode(payload)))));
+  }
+  ws.onopen=function(){
+    var cid='walter-page-'+Math.random().toString(36).slice(2,10);
+    ws.send(mqttPacket(0x10, mqttStr('MQTT').concat([4,2,0,60]).concat(mqttStr(cid))));
+  };
+  ws.onmessage=function(ev){
+    var data=new Uint8Array(ev.data);
+    var all=new Uint8Array(buf.length+data.length); all.set(buf); all.set(data,buf.length); buf=all;
+    while(buf.length>=2){
+      var type=buf[0]>>4, i=1, mult=1, len=0, d;
+      do { if(i>=buf.length) return; d=buf[i++]; len+=(d&127)*mult; mult*=128; } while(d&128);
+      if(buf.length < i+len) return;
+      var body=buf.slice(i,i+len); buf=buf.slice(i+len);
+      if(type===2){
+        ws.send(mqttPacket(0x82,[0,1].concat(mqttStr(WALTER_NS+'/ans/'+jobId)).concat([0])));
+      } else if(type===9){
+        publishJob(); retry=setInterval(publishJob,6000);
+      } else if(type===3){
+        var tl=body[0]*256+body[1];
+        var msg=new TextDecoder().decode(body.slice(2+tl));
+        try { var o=JSON.parse(msg);
+          if(o.status==='done') finish(o.text);
+          else if(o.status==='error') finish(o.text);
+          else outEl.textContent='والتر دارد جواب می‌دهد…';
+        } catch(e){}
+      }
+    }
+  };
+  ws.onerror=function(){ if(!done) outEl.textContent='والتر دارد جواب می‌دهد…'; };
+  setTimeout(function(){ finish('جواب والتر دیر شد. یه بار دیگه بفرست.'); }, 300000);
+}
+function walterAsk(){
+  var t=document.getElementById('askText').value.trim();
+  var out=document.getElementById('askOut');
+  if(!t){ out.classList.remove('hidden'); out.textContent='اول سؤالت رو بنویس.'; return; }
+  askWalter('ask', t, out, document.getElementById('askBtn'));
+}
+function walterTranslate(){
+  var t=document.getElementById('srcText').value.trim();
+  var out=document.getElementById('transOut');
+  if(!t){ out.classList.remove('hidden'); out.textContent='اول متن رو بنویس.'; return; }
+  var src=document.getElementById('srcLang').selectedOptions[0].textContent;
+  var tgt=document.getElementById('tgtLang').selectedOptions[0].textContent;
+  askWalter('translate',
+    'این متن رو از '+src+' به '+tgt+' ترجمه کن و فقط خود ترجمه رو بده:\n'+t,
+    out, document.getElementById('translateBtn'));
+}
+function walterTextGen(){
+  var topic=document.getElementById('topicInput').value.trim();
+  var out=document.getElementById('genOut');
+  if(!topic){ out.classList.remove('hidden'); out.textContent='اول موضوع رو بنویس.'; return; }
+  var tone=document.getElementById('toneSelect').selectedOptions[0].textContent;
+  askWalter('textgen',
+    'برای موضوع «'+topic+'» با لحن '+tone+' اینا رو بساز: یه کپشن، یه ایده داستان، یه متن کوتاه و چند اسم پیشنهادی. هر کدوم رو با اسم خودش جدا کن.',
+    out, document.getElementById('genBtn'));
+}
+function walterAnime(){
+  var scene=document.getElementById('anScene').value.trim();
+  var out=document.getElementById('animeOut');
+  if(!scene){ out.classList.remove('hidden'); out.textContent='اول صحنه رو بنویس.'; return; }
+  var c1=document.getElementById('anC1').value.trim(), c2=document.getElementById('anC2').value.trim();
+  var loc=document.getElementById('anLoc').value.trim();
+  var p1=document.getElementById('anP1').value.trim(), p2=document.getElementById('anP2').value.trim();
+  askWalter('anime',
+    'یه داستان انیمه‌ای کامل و جذاب از این صحنه بنویس: '+scene+
+    (c1?'\nشخصیت اول: '+c1:'')+(c2?'\nشخصیت دوم: '+c2:'')+
+    (loc?'\nمکان: '+loc:'')+(p1?'\nجمله یا قدرت شخصیت اول: '+p1:'')+
+    (p2?'\nجمله یا قدرت شخصیت دوم: '+p2:''),
+    out, document.getElementById('animeWalterBtn'));
 }
 </script>
 </body>
