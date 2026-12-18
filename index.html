@@ -1,1123 +1,395 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
-<link rel="icon" href="data:," />
-<title>برنامه والتر</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>انیمه زنده گروه</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{
-  --bg:#0d1017; --bg2:#12151f; --card:#181c28; --card2:#1f2434; --line:#2a3042;
-  --text:#f2f4f8; --muted:#9aa3b5; --blue:#2aabee; --blue2:#1d7fb8; --purple:#7c6cff;
-  --green:#2fbf71; --red:#ef5350; --gold:#f5b942; --radius:16px;
-  --bottom-padding:0px;
-}
-*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;overflow-x:hidden}
-body{
-  background:var(--bg); color:var(--text);
-  font-family:Tahoma,'Segoe UI',system-ui,-apple-system,sans-serif;
-  font-size:15px; line-height:1.7; padding-bottom:110px;
-}
-button,input,select,textarea{font-family:inherit;font-size:15px;color:var(--text)}
-button{min-height:48px;cursor:pointer;border:none;border-radius:12px;padding:10px 16px;font-weight:700}
-input,select,textarea{background:var(--bg2);border:1.5px solid var(--line);border-radius:12px;padding:12px;width:100%;min-height:48px;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--blue)}
-textarea{resize:vertical;line-height:1.8}
-label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:700}
-a{color:var(--blue)}
-.wrap{max-width:560px;margin:0 auto;padding:16px 14px 10px}
-.view{display:none}
-.view.active{display:block;animation:fadeIn .22s ease}
-@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion: reduce){.view.active{animation:none}}
-
-/* header */
-.hero{background:linear-gradient(135deg,#1b2a4a,#241d4d);border:1px solid var(--line);border-radius:20px;padding:20px 18px;margin-bottom:14px}
-.hero h1{margin:0 0 4px;font-size:21px}
-.hero p{margin:0;color:#c6cde0;font-size:14px}
-.hero .backchat{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
-
-/* cards grid home */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:360px){.grid{grid-template-columns:1fr}}
-.navcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 14px;text-align:right;width:100%;display:block}
-.navcard .ic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;background:var(--card2)}
-.navcard .ic svg{width:26px;height:26px}
-.navcard b{display:block;font-size:16px;margin-bottom:2px;color:var(--text)}
-.navcard span{font-size:12.5px;color:var(--muted);font-weight:400;line-height:1.6;display:block}
-.navcard:active{transform:scale(.98)}
-
-.btn{background:var(--blue);color:#fff}
-.btn:active{background:var(--blue2)}
-.btn-purple{background:var(--purple);color:#fff}
-.btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
-.btn-green{background:var(--green);color:#fff}
-.btn-red{background:var(--red);color:#fff}
-.btn-gold{background:var(--gold);color:#231a00}
-.btn-block{width:100%}
-.btn-sm{min-height:44px;padding:8px 12px;font-size:13.5px}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.row>*{flex:1}
-.mt{margin-top:12px}.mb{margin-bottom:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
-.card h2{margin:0 0 6px;font-size:17px}
-.card h3{margin:0 0 8px;font-size:15px}
-.card .desc{color:var(--muted);font-size:13px;margin:0 0 10px}
-.sec-title{font-size:19px;margin:4px 0 4px}
-.sec-sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
-.msg{border-radius:12px;padding:10px 14px;font-size:13.5px;margin-top:10px;display:none}
-.msg.show{display:block}
-.msg.err{background:#3a1d22;border:1px solid #6e2b33;color:#ffb4b8}
-.msg.ok{background:#14301f;border:1px solid #1f5c38;color:#9fe8bb}
-.outbox{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word;min-height:60px;line-height:1.9}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;font-size:13px;font-weight:700}
-.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-
-/* battle */
-.fighter-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.bar{height:14px;background:#0a0c11;border-radius:99px;overflow:hidden;border:1px solid var(--line);margin:6px 0 4px}
-.bar>i{display:block;height:100%;border-radius:99px;transition:width .45s ease}
-.bar.hp>i{background:linear-gradient(90deg,#2fbf71,#7be495)}
-.bar.hp.low>i{background:linear-gradient(90deg,#ef5350,#ff8a65)}
-.bar.pw>i{background:linear-gradient(90deg,#2aabee,#7c6cff)}
-.statline{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
-.arena{display:flex;align-items:flex-end;justify-content:space-around;padding:16px 4px 6px;min-height:118px}
-.avatar{font-size:0;text-align:center;transition:transform .2s}
-.avatar .face{width:76px;height:76px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;border:3px solid var(--line)}
-.avatar .face svg{width:52px;height:52px}
-.avatar .nm{font-size:13px;margin-top:6px;font-weight:700}
-.avatar.hit{animation:shake .4s}
-.avatar.atk-r{animation:atkR .45s}
-.avatar.atk-l{animation:atkL .45s}
-.avatar.dead{opacity:.35;filter:grayscale(1)}
-@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px) rotate(-4deg)}75%{transform:translateX(6px) rotate(4deg)}}
-@keyframes atkR{0%{transform:none}40%{transform:translateX(-38px) scale(1.08)}100%{transform:none}}
-@keyframes atkL{0%{transform:none}40%{transform:translateX(38px) scale(1.08)}100%{transform:none}}
-.vs{font-weight:900;color:var(--gold);font-size:18px;padding-bottom:34px}
-.log{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;height:150px;overflow-y:auto;font-size:13.5px;line-height:1.9}
-.log div{border-bottom:1px dashed #232839;padding:3px 0}
-.log div:last-child{border-bottom:none}
-.scorebox{display:flex;gap:10px;text-align:center}
-.scorebox>div{flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 4px}
-.scorebox b{display:block;font-size:19px}
-.scorebox span{font-size:12px;color:var(--muted)}
-
-/* calculator */
-.calc-display{background:#0a0c11;border:1px solid var(--line);border-radius:12px;padding:16px;font-size:28px;text-align:left;direction:ltr;min-height:72px;word-break:break-all;margin-bottom:10px}
-.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;direction:ltr}
-.calc-grid button{min-height:54px;font-size:18px;background:var(--card2);border:1px solid var(--line);color:var(--text)}
-.calc-grid button.op{background:#24304d;color:#8fd0ff}
-.calc-grid button.eq{background:var(--blue);color:#fff}
-.calc-grid button.clr{background:#3a1d22;color:#ffb4b8}
-
-/* anime stage */
-.stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);min-height:340px;background:linear-gradient(180deg,#2b3a67 0%,#4a3a6b 55%,#1c1626 56%,#14101d 100%)}
-.stage .moon{position:absolute;top:18px;left:20px;width:46px;height:46px;border-radius:50%;background:#f7e8b0;box-shadow:0 0 34px #f7e8b0aa}
-.stage .ground{position:absolute;bottom:0;right:0;left:0;height:44%;background:linear-gradient(180deg,#241c33,#120e1a)}
-.stage .loc{position:absolute;top:12px;right:14px;background:#00000088;border:1px solid #ffffff33;color:#fff;font-size:12px;padding:4px 12px;border-radius:99px;z-index:5}
-.stage .ep{position:absolute;top:56px;left:14px;right:14px;text-align:center;color:#fff;font-weight:900;font-size:15px;text-shadow:0 2px 10px #000;z-index:5}
-.fighter{position:absolute;bottom:26px;width:120px;text-align:center;z-index:4;transition:right .3s,left .3s}
-.fighter.f1{right:6%}
-.fighter.f2{left:6%}
-.fighter svg{width:110px;height:150px;filter:drop-shadow(0 8px 10px #000a)}
-.fighter .fname{color:#fff;font-weight:800;font-size:13.5px;text-shadow:0 2px 6px #000;margin-top:2px}
-.fighter .fhp{height:9px;background:#0009;border-radius:99px;overflow:hidden;margin:5px 8px 0;border:1px solid #ffffff44}
-.fighter .fhp>i{display:block;height:100%;background:linear-gradient(90deg,#2fbf71,#8be89f);transition:width .4s}
-.bubble{position:absolute;bottom:196px;max-width:44%;background:#fff;color:#14161c;border-radius:14px;padding:8px 12px;font-size:12.5px;line-height:1.7;font-weight:700;z-index:6;opacity:0;transform:scale(.8);transition:.25s}
-.bubble.b1{right:4%}
-.bubble.b2{left:4%}
-.bubble.show{opacity:1;transform:scale(1)}
-.bubble::after{content:"";position:absolute;bottom:-7px;border:8px solid transparent}
-.bubble.b1::after{right:26px;border-top-color:#fff;border-bottom:0}
-.bubble.b2::after{left:26px;border-top-color:#fff;border-bottom:0}
-.impact{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) scale(0);z-index:7;pointer-events:none}
-.impact svg{width:130px;height:130px}
-.stage.fighting .impact.go{animation:boom .5s ease}
-@keyframes boom{0%{transform:translate(-50%,-50%) scale(0) rotate(0)}55%{transform:translate(-50%,-50%) scale(1.25) rotate(14deg)}100%{transform:translate(-50%,-50%) scale(.9) rotate(0);opacity:0}}
-.stage.fighting .fighter.f1{animation:chargeR 1s ease}
-.stage.fighting .fighter.f2{animation:chargeL 1s ease}
-@keyframes chargeR{0%,100%{transform:none}35%{transform:translateX(-56px)}55%{transform:translateX(-40px)}}
-@keyframes chargeL{0%,100%{transform:none}35%{transform:translateX(56px)}55%{transform:translateX(40px)}}
-.stage.shake{animation:stShake .45s}
-@keyframes stShake{0%,100%{transform:none}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
-.idle-bob{animation:bob 2.2s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@media (prefers-reduced-motion: reduce){.idle-bob,.stage.fighting .fighter{animation:none}}
-.panels{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:380px){.panels{grid-template-columns:1fr}}
-.panel{background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.panel .pvis{height:74px;display:flex;align-items:center;justify-content:center}
-.panel .pvis svg{width:44px;height:44px}
-.panel p{margin:0;padding:10px 12px;font-size:13px;line-height:1.85}
-.panel .pnum{font-size:11px;color:var(--gold);font-weight:800;padding:8px 12px 0}
-
-/* bottom nav */
-.bottomnav{
-  position:fixed;bottom:0;right:0;left:0;z-index:50;
-  background:#10131cf5;border-top:1px solid var(--line);backdrop-filter:blur(8px);
-  padding:8px 6px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-}
-.bottomnav .inner{max-width:560px;margin:0 auto;display:flex}
-.bottomnav button{flex:1;background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;padding:6px 2px;min-height:52px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.bottomnav button svg{width:23px;height:23px}
-.bottomnav button.on{color:#fff;background:#232a3d}
-.bottomnav button.on svg{stroke:var(--blue)}
-img.preview{max-width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin-top:10px}
-#qrCanvas{max-width:100%;height:auto;background:#fff;border-radius:12px}
-input[type=range]{padding:0;min-height:36px;accent-color:var(--blue)}
-input[type=file]{padding:10px}
-.small{font-size:12.5px;color:var(--muted)}
-.hidden{display:none!important}
+:root{--bg:#090b14;--card:#141827;--card2:#1b2033;--line:#2b3350;--text:#f5f6fb;--muted:#a7aec4;--pink:#ff5c9e;--gold:#ffc94d;--blue:#39b6ff;--purple:#8b6cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{background:radial-gradient(900px 500px at 80% -10%,#33205e 0,transparent 60%),radial-gradient(700px 420px at 0 20%,#123a5c 0,transparent 55%),var(--bg);color:var(--text);font-family:Tahoma,'Segoe UI',system-ui,sans-serif;line-height:1.75;padding-bottom:34px}
+button,textarea{font-family:inherit}
+.wrap{max-width:620px;margin:auto;padding:14px 12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 12px}
+.logo{font-size:22px;font-weight:900}.logo b{color:var(--pink)}
+.live{display:flex;align-items:center;gap:7px;background:#12251c;border:1px solid #1f5c3d;color:#8df0b6;border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#35e07f;box-shadow:0 0 12px #35e07f;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.sub{color:var(--muted);font-size:13.5px;margin:-6px 2px 14px}
+.stage{position:relative;border-radius:22px;overflow:hidden;border:1px solid #3a4470;aspect-ratio:4/5;max-height:640px;width:100%;background:#10142a;box-shadow:0 22px 50px #000a}
+@media(min-width:560px){.stage{aspect-ratio:16/11}}
+.bg{position:absolute;inset:0;transition:opacity .8s}
+.bg.night{background:linear-gradient(180deg,#0b1030 0%,#241a52 48%,#3b1d5e 72%,#120d24 100%)}
+.bg.dawn{background:linear-gradient(180deg,#2a3f7d 0%,#7a4a8c 45%,#e07856 72%,#2a1830 100%)}
+.bg.cosmos{background:radial-gradient(600px 380px at 50% 30%,#3d2a7a 0,#171038 55%,#07051a 100%)}
+.bg.gate{background:linear-gradient(180deg,#0a1a33 0%,#173a63 50%,#0d2b4a 75%,#081426 100%)}
+.stars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 34% 9%,#cfe6ff 50%,transparent 51%),radial-gradient(2.2px 2.2px at 58% 22%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 76% 12%,#ffe9b8 50%,transparent 51%),radial-gradient(2px 2px at 88% 30%,#fff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 45% 34%,#fff 50%,transparent 51%),radial-gradient(1.8px 1.8px at 22% 40%,#d9ccff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 68% 42%,#fff 50%,transparent 51%);animation:twinkle 3s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.55}to{opacity:1}}
+.moon{position:absolute;top:6%;left:7%;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fffbe8,#f3df9e 70%);box-shadow:0 0 44px #f7e8b0bb}
+.city{position:absolute;bottom:19%;right:0;left:0;height:34%;opacity:.9}
+.ground{position:absolute;bottom:0;right:0;left:0;height:21%;background:linear-gradient(180deg,#1d1736,#0a0716);border-top:2px solid #ffffff22}
+.ground:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 90px at 50% 0,#8b6cff44,transparent 70%)}
+.portal{position:absolute;bottom:20%;left:50%;transform:translateX(-50%);width:190px;height:250px;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;border:3px solid #7fe3ff;box-shadow:0 0 34px #39b6ff,inset 0 0 44px #39b6ff88;background:radial-gradient(ellipse at center,#bff1ff55,#39b6ff22 55%,transparent 75%);opacity:0;transition:opacity .7s;animation:portalSpin 7s linear infinite}
+.portal.on{opacity:1}
+@keyframes portalSpin{to{filter:hue-rotate(50deg)}}
+.epTag{position:absolute;top:12px;right:12px;z-index:8;background:#000a;border:1px solid #ffffff33;border-radius:99px;padding:3px 13px;font-size:12px;font-weight:800}
+.sceneTag{position:absolute;top:12px;left:12px;z-index:8;background:#000a;border:1px solid #ffffff33;border-radius:99px;padding:3px 13px;font-size:12px;color:#cfe0ff}
+.titleCard{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:radial-gradient(500px 320px at 50% 42%,#00000055,transparent);transition:opacity .6s}
+.titleCard.hide{opacity:0;pointer-events:none}
+.titleCard .k{color:var(--gold);font-weight:900;letter-spacing:1px;font-size:13px}
+.titleCard h1{margin:6px 0;font-size:34px;line-height:1.35;text-shadow:0 4px 24px #000}
+.titleCard p{margin:0;color:#e6e9f7;font-size:14.5px;text-shadow:0 2px 10px #000}
+.actor{position:absolute;bottom:15%;width:34%;max-width:190px;z-index:5;text-align:center;transition:all .8s cubic-bezier(.2,.8,.25,1);filter:drop-shadow(0 14px 16px #000c)}
+.actor svg{width:100%;height:auto;display:block}
+.actor .nm{display:inline-block;margin-top:-8px;background:#000b;border:1px solid #ffffff38;border-radius:99px;padding:1px 13px;font-size:12.5px;font-weight:900}
+.actor.dim{filter:brightness(.55) saturate(.7) drop-shadow(0 14px 16px #000c);transform:scale(.94)}
+.actor.talk{animation:bob .55s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+.pos-r{right:3%}.pos-l{left:3%}.pos-c{left:50%;transform:translateX(-50%)}
+.pos-c.dim{transform:translateX(-50%) scale(.94)}
+.pos-c.talk{animation:bobC .55s ease-in-out infinite alternate}
+@keyframes bobC{from{transform:translateX(-50%) translateY(0)}to{transform:translateX(-50%) translateY(-7px)}}
+.fx{position:absolute;z-index:7;font-weight:900;pointer-events:none;text-shadow:0 3px 14px #000;opacity:0}
+.fx.go{animation:fxPop 1.5s ease forwards}
+@keyframes fxPop{0%{opacity:0;transform:scale(.4) rotate(-8deg)}25%{opacity:1;transform:scale(1.25) rotate(3deg)}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-34px) scale(1.05)}}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-6px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}
+.subtitle{position:absolute;right:10px;left:10px;bottom:10px;z-index:10;background:#05070fd9;border:1px solid #ffffff2e;border-radius:16px;padding:10px 14px;min-height:76px;backdrop-filter:blur(5px)}
+.subtitle .who{color:var(--gold);font-weight:900;font-size:13px}
+.subtitle .line{font-size:16.5px;font-weight:700;line-height:1.8;min-height:30px}
+.progress{height:6px;background:#ffffff22;border-radius:99px;overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .5s}
+.controls{display:flex;gap:9px;margin-top:12px}
+.controls button{flex:1;min-height:52px;border-radius:15px;font-size:15px;font-weight:900;cursor:pointer;color:#fff;background:var(--card2);border:1px solid var(--line)}
+.controls .play{flex:1.7;background:linear-gradient(135deg,#ff5c9e,#8b6cff);border:none;font-size:16.5px}
+.controls button:active{transform:scale(.97)}
+h2{font-size:18px;margin:24px 2px 4px}
+.hint{color:var(--muted);font-size:13px;margin:0 2px 12px}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:11px}
+.member{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:10px 8px 12px;text-align:center;overflow:hidden;position:relative}
+.member:before{content:"";position:absolute;inset:0 0 auto;height:86px;background:radial-gradient(150px 86px at 50% 0,var(--glow),transparent 75%);opacity:.5}
+.member svg{width:92px;height:auto;position:relative}
+.member b{display:block;font-size:15px;margin-top:2px}
+.member .role{color:var(--gold);font-size:12px;font-weight:800}
+.member .power{color:var(--muted);font-size:12px;line-height:1.65;margin-top:3px}
+.next{background:linear-gradient(160deg,#1c1638,#121a30);border:1px solid #3d3470;border-radius:20px;padding:17px 15px;margin-top:24px}
+.next h2{margin-top:0}
+textarea{width:100%;background:#0b0e1c;border:1.5px solid var(--line);border-radius:14px;color:var(--text);padding:12px;font-size:15px;line-height:1.8;resize:vertical;outline:none}
+textarea:focus{border-color:var(--pink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{background:#232a47;border:1px solid var(--line);color:var(--text);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;min-height:42px}
+.send{width:100%;min-height:54px;border:none;border-radius:15px;background:linear-gradient(135deg,#ff5c9e,#8b6cff);color:#fff;font-size:16px;font-weight:900;cursor:pointer}
+.send:disabled{opacity:.55}
+.answer{margin-top:13px;background:#0b0e1c;border:1px solid var(--line);border-radius:15px;padding:13px 15px;white-space:pre-wrap;line-height:1.95;display:none}
+.answer.show{display:block}
+.answer .st{color:var(--gold);font-weight:900}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:22px}
+@media(prefers-reduced-motion:reduce){.actor.talk,.pos-c.talk,.stars,.dot{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="top">
+    <div class="logo">انیمه <b>زنده</b> گروه</div>
+    <div class="live"><span class="dot"></span>والتر آنلاین داخل برنامه‌ست</div>
+  </div>
+  <p class="sub">این انیمه از خود گروه ساخته می‌شه. شخصیت‌ها خودتونید، کارگردانش والتره و قسمت بعدی رو شما می‌گید چی بشه.</p>
 
-  <!-- ===== HOME ===== -->
-  <section class="view active" id="view-home">
-    <div class="hero">
-      <h1 id="greeting">سلام، خوش اومدی</h1>
-      <p>این برنامه مستقیم به والتر وصله. سؤالت رو همین‌جا بپرس یا از بخش‌ها استفاده کن؛ جواب والتر داخل همین برنامه برمی‌گرده.</p>
-      <div class="card" style="text-align:right">
-        <label for="askText" style="margin-top:0">از والتر بپرس</label>
-        <textarea id="askText" rows="3" placeholder="سؤالت رو اینجا بنویس..."></textarea>
-        <button class="btn btn-block mt" id="askBtn" onclick="walterAsk()">بفرست برای والتر</button>
-        <div class="outbox mt hidden" id="askOut"></div>
-      </div>
+  <div class="stage" id="stage">
+    <div class="bg night" id="bg"></div>
+    <div class="stars"></div>
+    <div class="moon"></div>
+    <svg class="city" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#14102c" d="M0 200V110h42v-38h34v38h26V62h48v58h30V88h40v32h28V48h52v72h34V96h42v24h30V70h50v50h32V92h40v28h28V58h44v62h30v80Z"/>
+      <g fill="#ffd97a" opacity=".85">
+        <rect x="52" y="86" width="7" height="9"/><rect x="118" y="80" width="7" height="9"/><rect x="196" y="104" width="7" height="9"/><rect x="262" y="66" width="7" height="9"/><rect x="340" y="112" width="7" height="9"/><rect x="420" y="88" width="7" height="9"/><rect x="496" y="76" width="7" height="9"/><rect x="556" y="96" width="7" height="9"/>
+      </g>
+    </svg>
+    <div class="portal" id="portal"></div>
+    <div class="ground"></div>
+    <div class="epTag">قسمت اول</div>
+    <div class="sceneTag" id="sceneTag">صحنه ۱ از ۸</div>
+    <div id="actors"></div>
+    <div class="fx" id="fx"></div>
+    <div class="titleCard" id="titleCard">
+      <div class="k">قسمت اول</div>
+      <h1>والتر به چه<br>دردی می‌خورد؟</h1>
+      <p>دکمه پخش رو بزن تا قسمت شروع بشه</p>
     </div>
-    <div class="grid">
-      <button class="navcard" onclick="showView('translate')">
-        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#7c6cff" stroke-width="1.8"><path d="M4 5h9M8.5 3v2c0 4-2.2 7.4-4.5 9M6 8.5c1 2.3 3 4.7 5.5 6M13 21l4.5-10L22 21M14.8 17h5.4"/></svg></span>
-        <b>ترجمه</b><span>متن رو بده، والتر همین‌جا ترجمه‌ش می‌کنه</span>
-      </button>
-      <button class="navcard" onclick="showView('textgen')">
-        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#f5b942" stroke-width="1.8"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg></span>
-        <b>ساخت متن و ایده</b><span>از موضوع و لحن تو کپشن، ایده داستان، متن کوتاه و اسم می‌سازه</span>
-      </button>
-      <button class="navcard" onclick="showView('tools')">
-        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2fbf71" stroke-width="1.8"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg></span>
-        <b>ابزارها</b><span>عکس و فشرده‌سازی، QR، شمارش کلمه، رمز قوی و ماشین حساب</span>
-      </button>
-      <button class="navcard" style="grid-column:1/-1" onclick="showView('anime')">
-        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#ef7ac8" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M7 4v5M17 4v5M10 12.5l5 2.7-5 2.7v-5.4Z" fill="#ef7ac8" stroke="none"/></svg></span>
-        <b>ساخت انیمه</b><span>صحنه و شخصیت‌هات رو بنویس، برنامه ازش داستان تصویری متحرک می‌سازه؛ با پخش مبارزه و دانلود پوستر</span>
-      </button>
+    <div class="subtitle">
+      <div class="who" id="who">راوی</div>
+      <div class="line" id="line">شب بود که درِ گروه باز شد و یه غریبه وارد شهر شد…</div>
+      <div class="progress"><i id="bar"></i></div>
     </div>
-    <p class="small mt" style="text-align:center">بخش‌های اصلی آنلاین و وصل به والترن و جواب داخل همین برنامه میاد. ابزارهای کوچیک مثل ماشین حساب و QR همون لحظه داخل صفحه کار می‌کنن.</p>
+  </div>
+
+  <div class="controls">
+    <button onclick="step(-1)">قبلی</button>
+    <button class="play" id="playBtn" onclick="togglePlay()">▶ پخش قسمت</button>
+    <button onclick="step(1)">بعدی</button>
+    <button id="soundBtn" onclick="toggleSound()" title="صدای محیط">🔊</button>
+  </div>
+
+  <h2>شخصیت‌های گروه</h2>
+  <p class="hint">هر عضو گروه یه شخصیت انیمه‌ای خودش رو داره.</p>
+  <div class="cast" id="cast"></div>
+
+  <section class="next">
+    <h2>قسمت بعدی چی بشه؟</h2>
+    <p class="hint" style="margin-bottom:12px">به والتر بگو قسمت بعدی چه اتفاقی بیفته. درخواستت آنلاین می‌ره پیش خود والتر و صحنه تازه همین‌جا داخل برنامه برمی‌گرده و پخش می‌شه.</p>
+    <textarea id="wish" rows="3" placeholder="مثلاً: یسنا یه قدرت مخفی رو کنه و با M دوئل کنه…"></textarea>
+    <div class="chips">
+      <button class="chip" onclick="setWish('یسنا قدرت مخفی خودش رو رو کنه و همه شگفت‌زده بشن')">قدرت مخفی یسنا</button>
+      <button class="chip" onclick="setWish('یه دشمن مرموز وارد گروه بشه و والتر جلوش وایسته')">دشمن مرموز</button>
+      <button class="chip" onclick="setWish('مصطفی و زینب و یسنا برن یه ماجراجویی خنده‌دار')">ماجراجویی گروهی</button>
+    </div>
+    <button class="send" id="sendBtn" onclick="sendWish()">بفرست برای والتر و قسمت رو بساز</button>
+    <div class="answer" id="answer"></div>
   </section>
 
-  <!-- ===== TRANSLATE ===== -->
-  <section class="view" id="view-translate">
-    <h2 class="sec-title">ترجمه</h2>
-    <p class="sec-sub">متن و زبان‌ها رو انتخاب کن؛ والتر ترجمه رو داخل همین برنامه برمی‌گردونه.</p>
-    <div class="card">
-      <div class="row">
-        <div>
-          <label for="srcLang" style="margin-top:0">از زبان</label>
-          <select id="srcLang">
-            <option value="fa" selected>فارسی</option><option value="en">انگلیسی</option>
-            <option value="ar">عربی</option><option value="tr">ترکی</option>
-            <option value="de">آلمانی</option><option value="fr">فرانسوی</option>
-            <option value="es">اسپانیایی</option><option value="ru">روسی</option>
-            <option value="ur">اردو</option><option value="zh-CN">چینی</option>
-          </select>
-        </div>
-        <div style="flex:0 0 56px;display:flex;align-items:flex-end">
-          <button class="btn-ghost btn" style="width:100%" onclick="swapLang()" title="جابه‌جایی زبان‌ها">⇄</button>
-        </div>
-        <div>
-          <label for="tgtLang" style="margin-top:0">به زبان</label>
-          <select id="tgtLang">
-            <option value="fa">فارسی</option><option value="en" selected>انگلیسی</option>
-            <option value="ar">عربی</option><option value="tr">ترکی</option>
-            <option value="de">آلمانی</option><option value="fr">فرانسوی</option>
-            <option value="es">اسپانیایی</option><option value="ru">روسی</option>
-            <option value="ur">اردو</option><option value="zh-CN">چینی</option>
-          </select>
-        </div>
-      </div>
-      <label for="srcText">متن</label>
-      <textarea id="srcText" rows="4" placeholder="متنی که می‌خوای ترجمه بشه رو اینجا بنویس..."></textarea>
-      <button class="btn btn-block mt" id="translateBtn" onclick="walterTranslate()">ترجمه کن</button>
-      <div class="outbox mt hidden" id="transOut"></div>
-      <div class="row mt">
-        <button class="btn-ghost btn" onclick="copyText(document.getElementById('srcText').value,'متن کپی شد')">کپی متن</button>
-        <button class="btn-ghost btn" onclick="clearTranslate()">پاک کردن</button>
-      </div>
-      <div class="msg err" id="transErr"></div>
-    </div>
-  </section>
-
-  <!-- ===== TEXT GEN ===== -->
-  <section class="view" id="view-textgen">
-    <h2 class="sec-title">ساخت متن و ایده</h2>
-    <p class="sec-sub">موضوع و لحن رو بده؛ والتر داخل همین برنامه کپشن و ایده و متن و اسم می‌سازه.</p>
-    <div class="card">
-      <label for="topicInput" style="margin-top:0">موضوع</label>
-      <input id="topicInput" type="text" placeholder="مثلاً: انیمه، فوتبال، کتاب خواندن، سفر...">
-      <label for="toneSelect">لحن</label>
-      <select id="toneSelect">
-        <option value="friendly">صمیمی و خودمونی</option>
-        <option value="formal">رسمی</option>
-        <option value="funny">خنده‌دار</option>
-        <option value="motiv">انگیزشی</option>
-        <option value="calm">آروم و شاعرانه</option>
-        <option value="ad">تبلیغاتی</option>
-      </select>
-      <button class="btn btn-block mt" id="genBtn" onclick="walterTextGen()">بساز</button>
-      <div class="outbox mt hidden" id="genOut"></div>
-      <div class="msg err" id="genErr"></div>
-    </div>
-    <div id="genResults" class="hidden">
-      <div class="card"><h3>کپشن</h3><div class="outbox" id="outCaption"></div><button class="btn-ghost btn btn-sm mt" onclick="copyText(document.getElementById('outCaption').textContent,'کپشن کپی شد')">کپی</button></div>
-      <div class="card"><h3>ایده داستان</h3><div class="outbox" id="outStory"></div><button class="btn-ghost btn btn-sm mt" onclick="copyText(document.getElementById('outStory').textContent,'ایده داستان کپی شد')">کپی</button></div>
-      <div class="card"><h3>متن کوتاه</h3><div class="outbox" id="outShort"></div><button class="btn-ghost btn btn-sm mt" onclick="copyText(document.getElementById('outShort').textContent,'متن کوتاه کپی شد')">کپی</button></div>
-      <div class="card"><h3>اسم‌های پیشنهادی</h3><div class="outbox" id="outNames"></div><button class="btn-ghost btn btn-sm mt" onclick="copyText(document.getElementById('outNames').textContent,'اسم‌ها کپی شد')">کپی</button></div>
-      <button class="btn-purple btn btn-block" onclick="walterTextGen()">دوباره بساز، متن تازه می‌خوام</button>
-    </div>
-  </section>
-
-  <!-- ===== TOOLS ===== -->
-  <section class="view" id="view-tools">
-    <h2 class="sec-title">ابزارها</h2>
-    <p class="sec-sub">همه این ابزارها داخل مرورگر گوشی خودت کار می‌کنن.</p>
-
-    <div class="card">
-      <h3>عکس: تغییر اندازه و فشرده‌سازی</h3>
-      <p class="desc">عکس رو انتخاب کن، عرض و کیفیت رو تنظیم کن و خروجی رو دانلود کن.</p>
-      <input type="file" id="imgInput" accept="image/*">
-      <img id="imgPreview" class="preview hidden" alt="پیش‌نمایش عکس انتخاب‌شده">
-      <p class="small" id="imgInfo"></p>
-      <label for="imgWidth">عرض خروجی (پیکسل)</label>
-      <input type="number" id="imgWidth" value="800" min="50" max="4000" inputmode="numeric">
-      <label for="imgQuality">کیفیت (کمتر = فایل کوچک‌تر): <span id="qVal">۸۰٪</span></label>
-      <input type="range" id="imgQuality" min="10" max="100" value="80" oninput="document.getElementById('qVal').textContent=faNum(this.value)+'٪'">
-      <div class="row mt">
-        <button class="btn" onclick="processImage()">ساخت خروجی</button>
-        <a id="imgDownload" class="hidden" style="flex:1"><button class="btn-green btn" style="width:100%">دانلود خروجی</button></a>
-      </div>
-      <p class="small" id="imgResult"></p>
-      <div class="msg err" id="imgErr"></div>
-    </div>
-
-    <div class="card">
-      <h3>ساخت QR</h3>
-      <p class="desc">متن یا لینک بنویس، QR ساخته می‌شه و می‌تونی دانلودش کنی.</p>
-      <input type="text" id="qrText" placeholder="مثلاً یه لینک یا یه جمله">
-      <button class="btn btn-block mt" onclick="makeQR()">ساخت QR</button>
-      <div style="text-align:center;margin-top:14px"><canvas id="qrCanvas" width="240" height="240" class="hidden"></canvas></div>
-      <button class="btn-green btn btn-block mt hidden" id="qrDownload" onclick="downloadQR()">دانلود QR</button>
-      <div class="msg err" id="qrErr"></div>
-    </div>
-
-    <div class="card">
-      <h3>شمارش کلمه و حرف</h3>
-      <textarea id="countText" rows="4" placeholder="متنت رو اینجا بنویس یا بچسبون..." oninput="doCount()"></textarea>
-      <div class="scorebox mt">
-        <div><b id="cntWords">۰</b><span>کلمه</span></div>
-        <div><b id="cntChars">۰</b><span>حرف</span></div>
-        <div><b id="cntNoSpace">۰</b><span>بدون فاصله</span></div>
-        <div><b id="cntSent">۰</b><span>جمله</span></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>ساخت رمز قوی</h3>
-      <label for="pwLen" style="margin-top:0">طول رمز: <span id="pwLenVal">۱۶</span></label>
-      <input type="range" id="pwLen" min="8" max="40" value="16" oninput="document.getElementById('pwLenVal').textContent=faNum(this.value)">
-      <div class="chips" id="pwOpts">
-        <button class="chip on" data-k="lower">حروف کوچک</button>
-        <button class="chip on" data-k="upper">حروف بزرگ</button>
-        <button class="chip on" data-k="digit">عدد</button>
-        <button class="chip on" data-k="symbol">نشانه (!@#)</button>
-      </div>
-      <button class="btn btn-block mt" onclick="genPassword()">رمز بساز</button>
-      <div class="outbox mt" id="pwOut" style="direction:ltr;text-align:left;word-break:break-all">رمز اینجا میاد.</div>
-      <button class="btn-ghost btn btn-block mt" onclick="copyText(document.getElementById('pwOut').textContent,'رمز کپی شد')">کپی رمز</button>
-    </div>
-
-    <div class="card">
-      <h3>ماشین حساب</h3>
-      <div class="calc-display" id="calcDisp">0</div>
-      <div class="calc-grid">
-        <button class="clr" onclick="calcClear()">C</button>
-        <button class="op" onclick="calcBack()">⌫</button>
-        <button class="op" onclick="calcOp('%')">%</button>
-        <button class="op" onclick="calcOp('/')">÷</button>
-        <button onclick="calcNum('7')">7</button><button onclick="calcNum('8')">8</button><button onclick="calcNum('9')">9</button>
-        <button class="op" onclick="calcOp('*')">×</button>
-        <button onclick="calcNum('4')">4</button><button onclick="calcNum('5')">5</button><button onclick="calcNum('6')">6</button>
-        <button class="op" onclick="calcOp('-')">−</button>
-        <button onclick="calcNum('1')">1</button><button onclick="calcNum('2')">2</button><button onclick="calcNum('3')">3</button>
-        <button class="op" onclick="calcOp('+')">+</button>
-        <button onclick="calcNum('0')" style="grid-column:span 2">0</button>
-        <button onclick="calcNum('.')">.</button>
-        <button class="eq" onclick="calcEq()">=</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== ANIME ===== -->
-  <section class="view" id="view-anime">
-    <h2 class="sec-title">ساخت انیمه</h2>
-    <p class="sec-sub">صحنه‌ت رو بنویس؛ برنامه ازش یه داستان تصویری متحرک داخل همین صفحه می‌سازه.</p>
-    <div class="card" style="border-color:#5c3a54">
-      <p class="desc" style="margin:0">صحنه رو بنویس؛ داستان تصویری همین‌جا ساخته می‌شه و با دکمه «بفرست برای والتر» خود والتر هم داستان کامل صحنه رو داخل همین برنامه برات می‌نویسه.</p>
-    </div>
-    <div class="card">
-      <label for="anScene" style="margin-top:0">صحنه چیه؟ (موضوع این قسمت)</label>
-      <input id="anScene" type="text" placeholder="مثلاً: نبرد آخر برای نجات شهر">
-      <div class="row">
-        <div><label for="anC1">شخصیت اول</label><input id="anC1" type="text" placeholder="مثلاً: ریو"></div>
-        <div><label for="anC2">شخصیت دوم</label><input id="anC2" type="text" placeholder="مثلاً: کای"></div>
-      </div>
-      <label for="anLoc">مکان</label>
-      <input id="anLoc" type="text" placeholder="مثلاً: بام مدرسه زیر بارون، جنگل مه‌آلود...">
-      <label for="anP1">جمله یا قدرت شخصیت اول</label>
-      <input id="anP1" type="text" placeholder="مثلاً: مشت آذرخش — «تسلیم نمی‌شم!»">
-      <label for="anP2">جمله یا قدرت شخصیت دوم</label>
-      <input id="anP2" type="text" placeholder="مثلاً: دیوار سایه — «اول از من رد شو!»">
-      <button class="btn btn-block mt" style="background:#c7519c;color:#fff" onclick="buildAnime()">داستان تصویری رو بساز</button>
-      <button class="btn btn-block mt" id="animeWalterBtn" onclick="walterAnime()">بفرست برای والتر، داستان کاملش رو بنویسه</button>
-      <div class="outbox mt hidden" id="animeOut"></div>
-      <div class="msg err" id="anErr"></div>
-    </div>
-
-    <div id="animeResult" class="hidden">
-      <div class="stage" id="stage">
-        <div class="moon"></div>
-        <div class="ground"></div>
-        <div class="ep" id="stageEp"></div>
-        <div class="loc" id="stageLoc"></div>
-        <div class="bubble b1" id="bubble1"></div>
-        <div class="bubble b2" id="bubble2"></div>
-        <div class="impact" id="impact"><svg viewBox="0 0 100 100"><path d="M50 2 L58 34 L92 22 L66 46 L98 52 L64 60 L84 90 L55 66 L48 98 L42 64 L12 86 L32 58 L2 50 L36 44 L16 14 L44 38 Z" fill="#ffd94d" stroke="#ff9d2e" stroke-width="2"/></svg></div>
-        <div class="fighter f1" id="fighter1"></div>
-        <div class="fighter f2" id="fighter2"></div>
-      </div>
-      <div class="row mt">
-        <button class="btn" style="background:#c7519c;color:#fff" onclick="playFight()">پخش مبارزه</button>
-        <button class="btn-ghost btn" onclick="buildAnime()">ساخت دوباره، حالت تازه</button>
-      </div>
-      <div class="row mt">
-        <button class="btn-green btn" onclick="downloadPoster()">دانلود پوستر صحنه</button>
-        <button class="btn-gold btn" onclick="copyAnimeText()">کپی متن صحنه برای والتر</button>
-      </div>
-      <p class="small">با دکمه کپی، متن کامل صحنه آماده می‌شه؛ تو چت والتر بچسبونش و بگو ازش ویدیوی واقعی بسازه.</p>
-      <h3 style="margin:16px 0 10px">پنل‌های داستان</h3>
-      <div class="panels" id="panels"></div>
-    </div>
-  </section>
+  <p class="foot">کارگردان و مغز این برنامه خود والتره، آنلاین و داخل همین برنامه.</p>
 </div>
 
-<!-- bottom nav -->
-<nav class="bottomnav">
-  <div class="inner">
-    <button data-view="home" class="on" onclick="showView('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8M5 9.5V21h14V9.5"/></svg>خانه</button>
-    <button data-view="translate" onclick="showView('translate')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h9M8.5 3v2c0 4-2.2 7.4-4.5 9M6 8.5c1 2.3 3 4.7 5.5 6M13 21l4.5-10L22 21M14.8 17h5.4"/></svg>ترجمه</button>
-    <button data-view="textgen" onclick="showView('textgen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg>متن</button>
-    <button data-view="tools" onclick="showView('tools')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>ابزارها</button>
-    <button data-view="anime" onclick="showView('anime')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M7 4v5M17 4v5"/></svg>انیمه</button>
-  </div>
-</nav>
-
 <script>
-/* ---------- Telegram ---------- */
-var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-if (tg) {
-  try { tg.ready(); tg.expand(); if (tg.setHeaderColor) tg.setHeaderColor('#0d1017'); if (tg.setBackgroundColor) tg.setBackgroundColor('#0d1017'); } catch(e){}
-  try {
-    var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
-    if (u && u.first_name) {
-      var full = u.first_name + (u.last_name ? ' ' + u.last_name : '');
-      document.getElementById('greeting').textContent = 'سلام ' + full + '، خوش اومدی';
-    }
-  } catch(e){}
-}
-function openWalterChat(){
-  var url = 'https://t.me/rafiqwali_bot';
-  if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url,'_blank');
-}
-function haptic(){ if (tg && tg.HapticFeedback) { try{ tg.HapticFeedback.impactOccurred('light'); }catch(e){} } }
+var tg=(window.Telegram&&window.Telegram.WebApp)?window.Telegram.WebApp:null;
+if(tg){try{tg.ready();tg.expand();}catch(e){}}
 
-/* ---------- helpers ---------- */
-function faNum(n){ return Number(n).toLocaleString('fa-IR'); }
-function rnd(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
-function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
-function showView(name){
-  var views = document.querySelectorAll('.view');
-  for (var i=0;i<views.length;i++) views[i].classList.remove('active');
-  document.getElementById('view-'+name).classList.add('active');
-  var btns = document.querySelectorAll('.bottomnav button');
-  for (var j=0;j<btns.length;j++) btns[j].classList.toggle('on', btns[j].getAttribute('data-view')===name);
-  window.scrollTo({top:0,behavior:'smooth'}); haptic();
-}
-function copyText(text, okMsg){
-  text = (text||'').trim();
-  if (!text){ toast('چیزی برای کپی نیست'); return; }
-  function done(){ toast(okMsg||'کپی شد'); }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
-  } else fallback();
-  function fallback(){
-    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); done(); }catch(e){ toast('کپی نشد، متن رو دستی انتخاب کن'); }
-    document.body.removeChild(ta);
-  }
-}
-var toastTimer=null;
-function toast(msg){
-  var t=document.getElementById('toastEl');
-  if(!t){ t=document.createElement('div'); t.id='toastEl';
-    t.style.cssText='position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#232a3d;color:#fff;border:1px solid #2a3042;padding:10px 20px;border-radius:99px;font-size:13.5px;z-index:99;box-shadow:0 8px 24px #000a;white-space:nowrap';
-    document.body.appendChild(t);
-  }
-  t.textContent=msg; t.style.display='block';
-  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.style.display='none'; },2200);
-}
-function shareTelegram(text){
-  var url='https://t.me/share/url?url='+encodeURIComponent('https://t.me/rafiqwali_bot')+'&text='+encodeURIComponent(text);
-  if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url,'_blank');
-}
-
-/* ---------- TRANSLATE (لینک آماده گوگل ترنسلیت؛ ترجمه داخل صفحه انجام نمی‌شود) ---------- */
-function swapLang(){
-  var s=document.getElementById('srcLang'), t=document.getElementById('tgtLang');
-  var tmp=s.value; s.value=t.value; t.value=tmp;
-  haptic();
-}
-function clearTranslate(){ document.getElementById('srcText').value=''; document.getElementById('transErr').className='msg err'; }
-function openGoogleTranslate(){
-  var text=document.getElementById('srcText').value.trim();
-  var err=document.getElementById('transErr'); err.className='msg err';
-  if(!text){ err.textContent='اول یه متن بنویس.'; err.classList.add('show'); return; }
-  var src=document.getElementById('srcLang').value, tgt=document.getElementById('tgtLang').value;
-  if(src===tgt){ err.textContent='زبان مبدأ و مقصد یکیه؛ یکی رو عوض کن.'; err.classList.add('show'); return; }
-  var url='https://translate.google.com/?sl='+encodeURIComponent(src)+'&tl='+encodeURIComponent(tgt)+'&text='+encodeURIComponent(text)+'&op=translate';
-  if (tg && tg.openLink) tg.openLink(url); else window.open(url,'_blank');
-}
-
-/* ---------- TEXT GEN ---------- */
-var tones={
-  friendly:{cap:['یه روز خوب با {t} قشنگ‌تر می‌شه. همین سادگی‌شه که دوستش دارم.','امروز نوبت {t} ـه؛ بدون عجله، با دل خوش.','{t} یعنی یه بهونه خوب برای لبخند امروز.'],
-    story:['یه نفر تو یه شهر کوچیک عاشق {t} می‌شه و همین علاقه ساده، زندگیش رو کم‌کم عوض می‌کنه؛ از یه آشنایی اتفاقی تا یه تصمیم بزرگ که هیچ‌کس انتظارش رو نداشت.','داستان از جایی شروع می‌شه که یه بسته اشتباهی درباره {t} به دست شخصیت اصلی می‌رسه و اون مجبور می‌شه صاحب واقعیش رو پیدا کنه؛ راهی که پر از آدم‌های عجیب و اتفاق‌های خنده‌دار و گرمه.'],
-    short:['بعضی چیزا توضیح لازم ندارن؛ {t} از هموناست. کافیه یه بار درست تجربه‌ش کنی تا بفهمی چرا این‌قدر درباره‌ش حرف می‌زنن.','امروز رو با {t} شروع کردم و راستش حالم بهتره. گاهی شادی همین‌قدر ساده‌ست.'],
-    pre:['همراهِ ','دنیای ','خونه‌ی ','رفیقِ ','قصه‌ی '], suf:['‌دوستان','ِ گرم','ِ ما','ِ تازه','ِ خوب']},
-  formal:{cap:['{t}؛ موضوعی که با نگاهی دقیق و برنامه‌ای روشن، نتایجی ارزشمند به همراه دارد.','معرفی {t} با رویکردی حرفه‌ای و ساختاری منظم.'],
-    story:['در یک مؤسسه پژوهشی، پرونده‌ای محرمانه درباره {t} گشوده می‌شود و کارشناس جوان داستان باید میان حقیقت و مصلحت یکی را انتخاب کند؛ انتخابی که مسیر حرفه‌ای او را برای همیشه تغییر می‌دهد.','داستان درباره مدیر باتجربه‌ای است که پروژه {t} آخرین فرصت او برای اثبات توانایی‌هایش است و هر فصل، یک مانع تازه و یک تصمیم دشوار پیش رویش می‌گذارد.'],
-    short:['بررسی‌ها نشان می‌دهد {t} در صورت برنامه‌ریزی درست، می‌تواند نتایج قابل توجهی ایجاد کند. این متن کوتاه، دعوتی است به شناخت دقیق‌تر این موضوع.','{t} نیازمند توجه، دقت و استمرار است؛ سه اصلی که در هر فعالیت موفقی نقش تعیین‌کننده دارند.'],
-    pre:['گروه ','مجموعه ','سامانه ','مرکز ','بنیاد '], suf:[' پارس',' نوین',' آریا',' سپهر',' پیشرو']},
-  funny:{cap:['{t} اومد و من باز قول دادم فقط یه کم! (دروغ گفتم)','اگه {t} آدم بود، قطعاً اون رفیقی بود که همیشه دیر می‌رسه ولی همه دوستش دارن.'],
-    story:['شخصیت اصلی قسم خورده بود دیگه طرف {t} نره، ولی دقیقاً پنج دقیقه بعد، وسط بزرگ‌ترین دردسر عمرش با {t} گیر می‌کنه و باید با کمک یه گربه چاق ازش فرار کنه.','یه روز {t} تصمیم می‌گیره حرف بزنه؛ و اولین جمله‌ش اینه که از دست همه‌مون خسته‌ست. از اونجا داستان تبدیل می‌شه به خنده‌دارترین هفته شهر.'],
-    short:['من و {t} یه رابطه پیچیده داریم: اون همیشه هست، من همیشه می‌گم از فردا جدی می‌شم. فردا هم که نمیاد.','{t} خوبه، فقط ای کاش وقتی باهاش کار دارم قایم نمی‌شد.'],
-    pre:['باشگاه ','انجمن مخفی ','تیم ','محفل '], suf:['‌بازها','ِ خفن','ِ بی‌خیال','ِ خندون','ِ عجیب']},
-  motiv:{cap:['شروع کن؛ {t} منتظر کامل‌شدن تو نمی‌مونه، با قدم‌های کوچیک ساخته می‌شه.','هر روز یه قدم برای {t}، حتی کوچیک. آینده از همین قدم‌ها ساخته می‌شه.'],
-    story:['شخصیت اصلی همه‌چیز رو از دست داده، جز یه هدف: {t}. داستان، راه سخت و واقعی اونه؛ بدون معجزه، با تلاش هر روزه، تا روزی که خودش هم باورش نمی‌شه چقدر جلو رفته.','یه جوان معمولی تصمیم می‌گیره برای {t} فقط صد روز، هر روز یه ساعت وقت بذاره. این داستان همون صد روزه؛ با افت‌وخیز، ناامیدی و یه پایان که ارزشش رو داره.'],
-    short:['موفقیت تو {t} راز عجیبی نداره: شروع کن، ادامه بده و وسط راه ول نکن. بیشتر آدما دقیقاً همون‌جا کم میارن که تو نباید بیاری.','امروز بهترین روز برای شروع {t} ـه؛ نه چون خاصه، چون مال توئه.'],
-    pre:['مسیر ','قدم ','طلوع ','اوج ','جهش '], suf:['ِ تازه','ِ من','ِ فردا','ِ روشن','ِ واقعی']},
-  calm:{cap:['کنار {t}، زمان آروم‌تر می‌گذره و دل، سبک‌تر.','{t}؛ مثل نسیمی که بی‌صدا میاد و حال رو خوب می‌کنه.'],
-    story:['در روستایی کنار دریا، پیرزنی هر غروب برای {t} چای می‌ریزد و منتظر می‌ماند؛ تا اینکه یک غروب، مهمانی از راه می‌رسد که سال‌ها پیش باید می‌آمد.','داستانِ نامه‌هایی است که هرگز فرستاده نشدند و همه درباره {t} بودند؛ نامه‌هایی که سال‌ها بعد، نوه‌ای جوان آن‌ها را در یک صندوق قدیمی پیدا می‌کند.'],
-    short:['بعضی لحظه‌ها رو باید نگه داشت؛ مثل لحظه‌ای که {t} هست و هیچ عجله‌ای در کار نیست.','{t} یادم می‌دهد برای دیدن زیبایی، گاهی فقط باید آرام‌تر نگاه کرد.'],
-    pre:['سکوتِ ','نورِ ','باغِ ','ساحلِ ','نسیمِ '], suf:[' آرام',' مهتاب',' خاطره',' صبا',' دریا']},
-  ad:{cap:['دنبال {t} بودی؟ همین‌جاست؛ با کیفیت بالا و قیمت منصفانه. همین حالا پیام بده.','{t} رو یه بار امتحان کن؛ مشتری‌های ما دقیقاً به همین دلیل برمی‌گردن.'],
-    story:['همه‌چیز از یه سؤال ساده شروع شد: چرا {t} باید این‌قدر سخت پیدا بشه؟ ما جوابش رو ساختیم؛ و حالا صدها نفر هر روز ازش استفاده می‌کنن و راضی‌ان.','یه مشتری ناامید، یه امتحان آخر با {t} و یه نتیجه که خودش هم باور نکرد. این داستان واقعی هر روز ما شده.'],
-    short:['{t} با بهترین کیفیت و پشتیبانی واقعی. برای سفارش و مشاوره رایگان، همین حالا پیام بده؛ جوابت رو سریع می‌گیری.','فرصت محدوده: {t} رو امروز با شرایط ویژه بگیر و خیالت از کیفیت راحت باشه.'],
-    pre:['برند ','استودیو ','شاپ ','خانه‌ی ','آکادمی '], suf:[' پلاس',' پرو',' لند',' استار',' مارکت']}
+var CAST={
+  walter:{name:'والتر',role:'کارگردان و نگهبان دروازه',power:'قدرت: مغز زنده گروه؛ هر قسمت رو خودش می‌سازه',hair:'#3a3f4a',hair2:'#20242e',skin:'#f2c9a4',coat:'#23262e',accent:'#39b6ff',style:'hat',glow:'#39b6ff55'},
+  mostafa:{name:'مصطفی',role:'قهرمان و صاحب شهر',power:'قدرت: فرمان آخر؛ هر چی بگه داستان همون‌جا می‌ره',hair:'#1c1c22',skin:'#eebd93',coat:'#274b73',accent:'#ffc94d',style:'spiky',glow:'#ffc94d55'},
+  zainab:{name:'زینب ♡',role:'نگهبان قلب گروه',power:'قدرت: نور قلب؛ زخم هرکی رو خوب می‌کنه',hair:'#5a2d6e',skin:'#f6cfae',coat:'#7a2d5e',accent:'#ff5c9e',style:'long',glow:'#ff5c9e55'},
+  yasna:{name:'یسنا',role:'پرسشگر افسانه‌ای',power:'قدرت: سؤال مرگبار؛ با یه سؤال هر غریبه‌ای رو می‌سنجد',hair:'#8c4a2f',skin:'#f4c69c',coat:'#2d6e5e',accent:'#5ce0b8',style:'bob',glow:'#5ce0b855'},
+  m:{name:'M',role:'سایه خنده',power:'قدرت: خنده ناگهانی؛ وسط جدی‌ترین صحنه می‌خنده',hair:'#22242e',skin:'#e8b98c',coat:'#3a3f5e',accent:'#b8c4ff',style:'hood',glow:'#8b6cff55'},
+  gm:{name:'GM',role:'دیده‌بان شهر',power:'قدرت: چشم همه‌جا؛ هیچ اتفاقی ازش پنهان نمی‌مونه',hair:'#4a4a55',skin:'#efc096',coat:'#4a3a2d',accent:'#ffb35c',style:'cap',glow:'#ffb35c55'},
+  mohammad:{name:'محمد',role:'موتورسوار شهر',power:'قدرت: سرعت؛ زودتر از خبر به صحنه می‌رسه',hair:'#2a2018',skin:'#e5b184',coat:'#5e2d2d',accent:'#ff7a5c',style:'spiky',glow:'#ff7a5c55'},
+  gold:{name:'🥇',role:'قهرمان خاموش',power:'قدرت: سکوت طلایی؛ کم حرف می‌زنه، ولی حرفش آخره',hair:'#c9a227',skin:'#f0c49a',coat:'#6e5a14',accent:'#ffe27a',style:'bob',glow:'#ffe27a55'}
 };
-function generateTexts(){
-  var topic=document.getElementById('topicInput').value.trim();
-  var err=document.getElementById('genErr'); err.className='msg err';
-  if(!topic){ err.textContent='اول یه موضوع بنویس.'; err.classList.add('show'); return; }
-  var T=tones[document.getElementById('toneSelect').value];
-  function fill(s){ return s.split('{t}').join(topic); }
-  document.getElementById('outCaption').textContent=fill(pick(T.cap));
-  document.getElementById('outStory').textContent=fill(pick(T.story));
-  document.getElementById('outShort').textContent=fill(pick(T.short));
-  var names=[]; var guard=0;
-  while(names.length<4 && guard<30){ guard++; var nm=fill(pick(T.pre))+topic+pick(T.suf); if(names.indexOf(nm)===-1) names.push(nm); }
-  document.getElementById('outNames').textContent=names.join('\n');
-  document.getElementById('genResults').classList.remove('hidden');
-  document.getElementById('genResults').scrollIntoView({behavior:'smooth',block:'start'});
-  haptic();
+function portrait(c){
+  var hairTop='',extra='';
+  if(c.style==='hat'){hairTop='<path d="M28 52 Q50 18 72 52 L72 58 L28 58Z" fill="'+c.hair+'"/><rect x="18" y="54" width="64" height="8" rx="4" fill="'+c.hair2+'"/>';}
+  else if(c.style==='spiky'){hairTop='<path d="M27 58 L24 30 L36 44 L40 20 L50 38 L60 18 L64 42 L76 28 L73 58 Q50 44 27 58Z" fill="'+c.hair+'"/>';}
+  else if(c.style==='long'){hairTop='<path d="M24 118 L26 46 Q50 16 74 46 L76 118 L64 118 L66 62 Q50 48 34 62 L36 118Z" fill="'+c.hair+'"/>';extra='<circle cx="74" cy="40" r="6" fill="'+c.accent+'"/>';}
+  else if(c.style==='bob'){hairTop='<path d="M25 84 L27 44 Q50 16 73 44 L75 84 L63 84 L64 58 Q50 46 36 58 L37 84Z" fill="'+c.hair+'"/>';}
+  else if(c.style==='hood'){hairTop='<path d="M20 96 Q16 30 50 22 Q84 30 80 96 L68 96 Q72 46 50 40 Q28 46 32 96Z" fill="'+c.coat+'"/>';}
+  else if(c.style==='cap'){hairTop='<path d="M27 54 Q50 22 73 54 L73 58 L27 58Z" fill="'+c.accent+'"/><path d="M60 56 L88 62 L60 66Z" fill="'+c.accent+'"/>';}
+  return '<svg viewBox="0 0 100 150" aria-label="'+c.name+'">'
+    +'<path d="M22 150 L28 104 Q50 92 72 104 L78 150Z" fill="'+c.coat+'"/>'
+    +'<path d="M42 100 L50 122 L58 100 L50 94Z" fill="'+c.accent+'"/>'
+    +'<rect x="44" y="82" width="12" height="16" rx="5" fill="'+c.skin+'"/>'
+    +'<ellipse cx="50" cy="62" rx="23" ry="27" fill="'+c.skin+'"/>'
+    +hairTop+extra
+    +'<ellipse cx="41" cy="64" rx="3.4" ry="5" fill="#1b1b24"/><ellipse cx="59" cy="64" rx="3.4" ry="5" fill="#1b1b24"/>'
+    +'<circle cx="42.2" cy="62" r="1.2" fill="#fff"/><circle cx="60.2" cy="62" r="1.2" fill="#fff"/>'
+    +'<path d="M35 56 Q41 53 47 56 M53 56 Q59 53 65 56" stroke="#3a2c22" stroke-width="2" fill="none" stroke-linecap="round"/>'
+    +'<path d="M44 78 Q50 82 56 78" stroke="#a85f4d" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    +'<circle cx="33" cy="73" r="4" fill="#ff9d9d" opacity=".45"/><circle cx="67" cy="73" r="4" fill="#ff9d9d" opacity=".45"/>'
+    +'</svg>';
 }
+document.getElementById('cast').innerHTML=Object.keys(CAST).map(function(k){
+  var c=CAST[k];
+  return '<div class="member" style="--glow:'+c.glow+'">'+portrait(c)+'<b>'+c.name+'</b><div class="role">'+c.role+'</div><div class="power">'+c.power+'</div></div>';
+}).join('');
 
-/* ---------- IMAGE TOOL ---------- */
-var imgFile=null;
-document.getElementById('imgInput').addEventListener('change',function(){
-  var f=this.files && this.files[0]; var err=document.getElementById('imgErr'); err.className='msg err';
-  if(!f) return;
-  if(f.type.indexOf('image/')!==0){ err.textContent='این فایل عکس نیست؛ یه فایل عکس انتخاب کن.'; err.classList.add('show'); return; }
-  imgFile=f;
-  var url=URL.createObjectURL(f);
-  var pv=document.getElementById('imgPreview'); pv.src=url; pv.classList.remove('hidden');
-  var tmp=new Image();
-  tmp.onload=function(){ document.getElementById('imgInfo').textContent='اندازه اصلی: '+faNum(tmp.naturalWidth)+' × '+faNum(tmp.naturalHeight)+' — حجم: '+faNum(Math.round(f.size/1024))+' کیلوبایت'; document.getElementById('imgWidth').value=Math.min(tmp.naturalWidth,1200); };
-  tmp.src=url;
-});
-function processImage(){
-  var err=document.getElementById('imgErr'); err.className='msg err';
-  if(!imgFile){ err.textContent='اول یه عکس انتخاب کن.'; err.classList.add('show'); return; }
-  var url=URL.createObjectURL(imgFile); var img=new Image();
-  img.onload=function(){
-    var w=parseInt(document.getElementById('imgWidth').value,10)||800;
-    w=Math.max(50,Math.min(w,img.naturalWidth));
-    var h=Math.round(img.naturalHeight*(w/img.naturalWidth));
-    var c=document.createElement('canvas'); c.width=w; c.height=h;
-    c.getContext('2d').drawImage(img,0,0,w,h);
-    var q=(parseInt(document.getElementById('imgQuality').value,10)||80)/100;
-    c.toBlob(function(blob){
-      if(!blob){ err.textContent='ساخت خروجی نشد؛ دوباره امتحان کن.'; err.classList.add('show'); return; }
-      var a=document.getElementById('imgDownload');
-      a.href=URL.createObjectURL(blob); a.download='walter-image.jpg'; a.classList.remove('hidden');
-      document.getElementById('imgResult').textContent='خروجی آماده‌ست: '+faNum(w)+' × '+faNum(h)+' — حجم: '+faNum(Math.round(blob.size/1024))+' کیلوبایت. دکمه دانلود رو بزن.';
-    },'image/jpeg',q);
-  };
-  img.onerror=function(){ err.textContent='عکس باز نشد؛ یه عکس دیگه امتحان کن.'; err.classList.add('show'); };
-  img.src=url;
-}
-
-/* ---------- QR (کاملاً داخل خود صفحه ساخته می‌شود؛ بدون هیچ کتابخانه خارجی) ---------- */
-/* جدول نسخه‌های QR با سطح خطای M: data=تعداد کلمات داده، ec=کلمات تصحیح خطا برای هر بلوک، blocks=اندازه بلوک‌های داده، align=مراکز الگوی هم‌ترازی، rem=بیت‌های باقی‌مانده */
-var QR_SPEC=[null,
-  {data:16, ec:10, blocks:[16], align:[], rem:0},
-  {data:28, ec:16, blocks:[28], align:[6,18], rem:7},
-  {data:44, ec:26, blocks:[44], align:[6,22], rem:7},
-  {data:64, ec:18, blocks:[32,32], align:[6,26], rem:7},
-  {data:86, ec:24, blocks:[43,43], align:[6,30], rem:7},
-  {data:108, ec:16, blocks:[27,27,27,27], align:[6,34], rem:7},
-  {data:124, ec:18, blocks:[31,31,31,31], align:[6,22,38], rem:0},
-  {data:154, ec:22, blocks:[38,38,39,39], align:[6,24,42], rem:0},
-  {data:182, ec:22, blocks:[36,36,36,37,37], align:[6,26,46], rem:0},
-  {data:216, ec:26, blocks:[43,43,43,43,44], align:[6,28,50], rem:0}
+var SCENES=[
+ {bg:'night',portal:false,actors:[['walter','pos-c']],who:'راوی',fx:'دروازه گروه باز شد…',fxColor:'#7fe3ff',line:'شب بود که درِ گروه باز شد و یه غریبه با کلاه سیاه وارد شهر شد. اسمش والتر بود.'},
+ {bg:'night',portal:false,actors:[['yasna','pos-r'],['walter','pos-l']],who:'یسنا',talk:'yasna',fx:'؟!',fxColor:'#5ce0b8',line:'خدا اینا به کنار… این اصلاً به چه دردی می‌خوره؟ کارش چیه؟'},
+ {bg:'night',portal:false,actors:[['m','pos-r'],['yasna','pos-l']],who:'M',talk:'m',fx:'😂',fxColor:'#b8c4ff',line:'حرف بزن باهاش، از خودش بپرس. پسر خوبیه!'},
+ {bg:'dawn',portal:false,actors:[['walter','pos-r'],['yasna','pos-l']],who:'والتر',talk:'walter',fx:'من والترم',fxColor:'#39b6ff',line:'سلام یسنا، من والترم. تو گروه باهاتون حرف می‌زنم، سؤالا رو جواب می‌دم و عکس و ویدیو و ترجمه هم انجام می‌دم.'},
+ {bg:'dawn',portal:false,actors:[['yasna','pos-r'],['walter','pos-l']],who:'یسنا',talk:'yasna',fx:'بیست‌سؤالی!',fxColor:'#ffc94d',line:'یه چی بگو سرگرمم کنی باهات چت کنم. والتر خندید: بیا بیست‌سؤالی بازی کنیم، یه چیز تو ذهنم انتخاب کردم…'},
+ {bg:'cosmos',portal:false,actors:[['yasna','pos-r'],['walter','pos-l']],who:'یسنا',talk:'yasna',fx:'واجب‌الوجود',fxColor:'#c9a7ff',line:'اممم… می‌تونی درباره واجب‌الوجود توضیح بدی؟ و والتر از موجودی گفت که بودنش حتمیه و به هیچ‌کس وابسته نیست.'},
+ {bg:'gate',portal:true,actors:[['mostafa','pos-r'],['walter','pos-l']],who:'مصطفی',talk:'mostafa',fx:'قانون مصطفی',fxColor:'#ffc94d',line:'برنامه هر چی که باشه، باید خودت داخلش باشی؛ آنلاین و کامل، نه آفلاین و نه خارج از تو.'},
+ {bg:'gate',portal:true,actors:[['zainab','pos-r'],['walter','pos-c'],['yasna','pos-l']],who:'والتر',talk:'walter',fx:'قسمت بعدی دست شماست',fxColor:'#ff5c9e',line:'پس از امروز، خود گروه انیمه‌ست و من آنلاین داخلشم. قسمت بعدی چی بشه؟ شما بگید.'}
 ];
-function qrGfMul(x,y){ var z=0; for(var i=7;i>=0;i--){ z=(z<<1)^((z>>>7)*0x11D); if(((y>>>i)&1)!==0) z^=x; } return z; }
-function qrRsDivisor(deg){
-  var res=[]; for(var i=0;i<deg;i++) res.push(0);
-  res[deg-1]=1; var root=1;
-  for(var a=0;a<deg;a++){
-    for(var j=0;j<res.length;j++){ res[j]=qrGfMul(res[j],root); if(j+1<res.length) res[j]^=res[j+1]; }
-    root=qrGfMul(root,0x02);
-  }
-  return res;
+var idx=0,playing=false,timer=null,typeTimer=null,soundOn=true,audio=null;
+function renderActors(scene){
+  document.getElementById('actors').innerHTML=scene.actors.map(function(a){
+    var c=CAST[a[0]];
+    var cls='actor '+a[1]+(scene.talk&&scene.talk!==a[0]?' dim':'')+(scene.talk===a[0]?' talk':'');
+    return '<div class="'+cls+'">'+portrait(c)+'<span class="nm">'+c.name+'</span></div>';
+  }).join('');
 }
-function qrRsRemainder(data,div){
-  var res=[]; for(var i=0;i<div.length;i++) res.push(0);
-  for(var k=0;k<data.length;k++){
-    var factor=data[k]^res.shift(); res.push(0);
-    for(var j=0;j<div.length;j++) res[j]^=qrGfMul(div[j],factor);
-  }
-  return res;
+function typeLine(text){
+  clearInterval(typeTimer);
+  var el=document.getElementById('line'),i=0;
+  el.textContent='';
+  typeTimer=setInterval(function(){i+=2;el.textContent=text.slice(0,i);if(i>=text.length)clearInterval(typeTimer);},28);
 }
-function qrUtf8(str){
-  var out=[];
-  for(var i=0;i<str.length;i++){
-    var c=str.charCodeAt(i);
-    if(c<0x80) out.push(c);
-    else if(c<0x800){ out.push(0xC0|(c>>6), 0x80|(c&0x3F)); }
-    else if(c>=0xD800&&c<=0xDBFF&&i+1<str.length){ var cp=0x10000+((c-0xD800)<<10)+(str.charCodeAt(++i)-0xDC00); out.push(0xF0|(cp>>18),0x80|((cp>>12)&0x3F),0x80|((cp>>6)&0x3F),0x80|(cp&0x3F)); }
-    else out.push(0xE0|(c>>12),0x80|((c>>6)&0x3F),0x80|(c&0x3F));
-  }
-  return out;
+function showScene(n){
+  idx=Math.max(0,Math.min(SCENES.length-1,n));
+  var s=SCENES[idx];
+  document.getElementById('bg').className='bg '+s.bg;
+  document.getElementById('portal').className='portal'+(s.portal?' on':'');
+  document.getElementById('sceneTag').textContent='صحنه '+(idx+1)+' از '+SCENES.length;
+  document.getElementById('who').textContent=s.who;
+  document.getElementById('bar').style.width=((idx+1)/SCENES.length*100)+'%';
+  renderActors(s);typeLine(s.line);
+  var fx=document.getElementById('fx');
+  fx.textContent=s.fx||'';fx.style.color=s.fxColor||'#fff';
+  fx.style.top='24%';fx.style.right='8%';fx.style.fontSize='26px';
+  fx.classList.remove('go');void fx.offsetWidth;if(s.fx)fx.classList.add('go');
+  var st=document.getElementById('stage');
+  st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
+  whoosh();
 }
-function qrDataBytes(bytes,version){
-  var spec=QR_SPEC[version];
-  var bb={data:[],bitLen:0,
-    push:function(val,len){ for(var i=len-1;i>=0;i--) this.pushBit((val>>>i)&1); },
-    pushBit:function(b){ if(this.bitLen%8===0) this.data.push(0); if(b) this.data[this.data.length-1]|=0x80>>>(this.bitLen%8); this.bitLen++; }};
-  bb.push(0x4,4);
-  bb.push(bytes.length, version<=9?8:16);
-  for(var i=0;i<bytes.length;i++) bb.push(bytes[i],8);
-  var cap=spec.data*8;
-  bb.push(0, Math.min(4, cap-bb.bitLen));
-  bb.push(0, (8-bb.bitLen%8)%8);
-  for(var pad=0xEC; bb.data.length<spec.data; pad^=0xEC^0x11) bb.push(pad,8);
-  var div=qrRsDivisor(spec.ec);
-  var blocks=[], off=0;
-  for(var b=0;b<spec.blocks.length;b++){
-    var bl=bb.data.slice(off, off+spec.blocks[b]); off+=spec.blocks[b];
-    blocks.push({d:bl, e:qrRsRemainder(bl,div)});
-  }
-  var out=[], bi, j2;
-  var maxLen=0; for(bi=0;bi<blocks.length;bi++) maxLen=Math.max(maxLen,blocks[bi].d.length);
-  for(j2=0;j2<maxLen;j2++) for(bi=0;bi<blocks.length;bi++) if(j2<blocks[bi].d.length) out.push(blocks[bi].d[j2]);
-  for(j2=0;j2<spec.ec;j2++) for(bi=0;bi<blocks.length;bi++) out.push(blocks[bi].e[j2]);
-  return out;
+function schedule(){
+  clearTimeout(timer);
+  if(!playing)return;
+  timer=setTimeout(function(){
+    if(idx<SCENES.length-1){showScene(idx+1);schedule();}
+    else setPlaying(false);
+  },5200);
 }
-function qrGetBit(x,i){ return ((x>>>i)&1)!==0; }
-function qrBuild(version, codewords, mask){
-  var size=version*4+17;
-  var mod=[], fn=[];
-  for(var y=0;y<size;y++){ mod.push([]); fn.push([]); for(var x=0;x<size;x++){ mod[y].push(false); fn[y].push(false); } }
-  function setF(x,y,v){ if(x>=0&&x<size&&y>=0&&y<size){ mod[y][x]=v; fn[y][x]=true; } }
-  var i, xx, yy;
-  for(i=0;i<size;i++){ setF(6,i,i%2===0); setF(i,6,i%2===0); }
-  function finder(cx,cy){
-    for(var dy=-4;dy<=4;dy++) for(var dx=-4;dx<=4;dx++){
-      var d=Math.max(Math.abs(dx),Math.abs(dy));
-      setF(cx+dx, cy+dy, d!==2&&d!==4);
+function setPlaying(p){
+  playing=p;
+  document.getElementById('playBtn').textContent=p?'⏸ نگه دار':'▶ پخش قسمت';
+  if(p){document.getElementById('titleCard').classList.add('hide');startAmbient();schedule();}
+  else clearTimeout(timer);
+}
+function togglePlay(){
+  if(!playing&&idx>=SCENES.length-1)showScene(0);
+  document.getElementById('titleCard').classList.add('hide');
+  showScene(idx);
+  setPlaying(!playing);
+}
+function step(d){
+  document.getElementById('titleCard').classList.add('hide');
+  showScene(idx+d);schedule();
+}
+function startAmbient(){
+  if(!soundOn)return;
+  try{
+    if(!audio){
+      audio=new (window.AudioContext||window.webkitAudioContext)();
+      var g=audio.createGain();g.gain.value=0.035;g.connect(audio.destination);
+      [196,247,294].forEach(function(f,i){
+        var o=audio.createOscillator();o.type='sine';o.frequency.value=f;
+        var og=audio.createGain();og.gain.value=0.33;
+        var lfo=audio.createOscillator();lfo.frequency.value=0.07+i*0.05;
+        var lg=audio.createGain();lg.gain.value=0.16;
+        lfo.connect(lg);lg.connect(og.gain);
+        o.connect(og);og.connect(g);o.start();lfo.start();
+      });
+      audio._gain=g;
     }
-  }
-  finder(3,3); finder(size-4,3); finder(3,size-4);
-  var al=QR_SPEC[version].align;
-  for(var a=0;a<al.length;a++) for(var b2=0;b2<al.length;b2++){
-    if((a===0&&b2===0)||(a===0&&b2===al.length-1)||(a===al.length-1&&b2===0)) continue;
-    for(var dy2=-2;dy2<=2;dy2++) for(var dx2=-2;dx2<=2;dx2++)
-      setF(al[b2]+dx2, al[a]+dy2, Math.max(Math.abs(dx2),Math.abs(dy2))!==1);
-  }
-  function formatBits(m){
-    var data=(0<<3)|m; var rem=data;
-    for(var k=0;k<10;k++) rem=(rem<<1)^(((rem>>>9)*0x537));
-    var bits=((data<<10)|rem)^0x5412;
-    for(var k2=0;k2<=5;k2++) setF(8,k2,qrGetBit(bits,k2));
-    setF(8,7,qrGetBit(bits,6)); setF(8,8,qrGetBit(bits,7)); setF(7,8,qrGetBit(bits,8));
-    for(var k3=9;k3<15;k3++) setF(14-k3,8,qrGetBit(bits,k3));
-    for(var k4=0;k4<8;k4++) setF(size-1-k4,8,qrGetBit(bits,k4));
-    for(var k5=8;k5<15;k5++) setF(8,size-15+k5,qrGetBit(bits,k5));
-    setF(8,size-8,true);
-  }
-  formatBits(0);
-  if(version>=7){
-    var remv=version;
-    for(var v2=0;v2<12;v2++) remv=(remv<<1)^(((remv>>>11)*0x1F25));
-    var bitsv=(version<<12)|remv;
-    for(var v3=0;v3<18;v3++){
-      var bv=qrGetBit(bitsv,v3);
-      setF(size-11+v3%3, Math.floor(v3/3), bv);
-      setF(Math.floor(v3/3), size-11+v3%3, bv);
-    }
-  }
-  var totalBits=codewords.length*8+QR_SPEC[version].rem;
-  var bitIdx=0;
-  for(var right=size-1; right>=1; right-=2){
-    if(right===6) right=5;
-    for(var vert=0; vert<size; vert++){
-      for(var j=0;j<2;j++){
-        xx=right-j;
-        var up=((right+1)&2)===0;
-        yy=up? size-1-vert : vert;
-        if(!fn[yy][xx]){
-          var bit=false;
-          if(bitIdx<totalBits&&bitIdx<codewords.length*8) bit=qrGetBit(codewords[bitIdx>>>3], 7-(bitIdx&7));
-          var masked=false;
-          switch(mask){
-            case 0: masked=(yy+xx)%2===0; break;
-            case 1: masked=yy%2===0; break;
-            case 2: masked=xx%3===0; break;
-            case 3: masked=(yy+xx)%3===0; break;
-            case 4: masked=(Math.floor(yy/2)+Math.floor(xx/3))%2===0; break;
-            case 5: masked=(yy*xx)%2+(yy*xx)%3===0; break;
-            case 6: masked=((yy*xx)%2+(yy*xx)%3)%2===0; break;
-            case 7: masked=((yy+xx)%2+(yy*xx)%3)%2===0; break;
-          }
-          if(masked) bit=!bit;
-          mod[yy][xx]=bit;
-          bitIdx++;
-        }
-      }
-    }
-  }
-  formatBits(mask);
-  return mod;
+    if(audio.state==='suspended')audio.resume();
+    if(audio._gain)audio._gain.gain.value=0.035;
+  }catch(e){}
 }
-function qrPenalty(mod){
-  var size=mod.length, pen=0, x, y, i;
-  function runScore(get){
-    var runColor=get(0), runLen=1;
-    for(var k=1;k<size;k++){
-      if(get(k)===runColor) runLen++;
-      else { if(runLen>=5) pen+=runLen-2; runColor=get(k); runLen=1; }
-    }
-    if(runLen>=5) pen+=runLen-2;
-  }
-  for(y=0;y<size;y++){ (function(yy){ runScore(function(k){ return mod[yy][k]; }); })(y); }
-  for(x=0;x<size;x++){ (function(xx){ runScore(function(k){ return mod[k][xx]; }); })(x); }
-  for(y=0;y<size-1;y++) for(x=0;x<size-1;x++)
-    if(mod[y][x]===mod[y][x+1]&&mod[y][x]===mod[y+1][x]&&mod[y][x]===mod[y+1][x+1]) pen+=3;
-  var p1=[1,0,1,1,1,0,1,0,0,0,0], p2=[0,0,0,0,1,0,1,1,1,0,1];
-  function patScore(get){
-    for(var k=0;k+11<=size;k++){
-      var m1=true, m2=true;
-      for(var t=0;t<11;t++){ var v=get(k+t)?1:0; if(v!==p1[t]) m1=false; if(v!==p2[t]) m2=false; }
-      if(m1||m2) pen+=40;
-    }
-  }
-  for(y=0;y<size;y++){ (function(yy){ patScore(function(k){ return mod[yy][k]; }); })(y); }
-  for(x=0;x<size;x++){ (function(xx){ patScore(function(k){ return mod[k][xx]; }); })(x); }
-  var dark=0;
-  for(y=0;y<size;y++) for(x=0;x<size;x++) if(mod[y][x]) dark++;
-  var total=size*size;
-  var kk=Math.ceil(Math.abs(dark*20-total*10)/total)-1;
-  if(kk>0) pen+=kk*10;
-  return pen;
+function whoosh(){
+  if(!soundOn||!audio||!playing)return;
+  try{
+    var o=audio.createOscillator(),g=audio.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(320,audio.currentTime);
+    o.frequency.exponentialRampToValueAtTime(90,audio.currentTime+0.35);
+    g.gain.setValueAtTime(0.06,audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audio.currentTime+0.4);
+    o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+0.42);
+  }catch(e){}
 }
-function makeQR(){
-  var text=document.getElementById('qrText').value.trim();
-  var err=document.getElementById('qrErr'); err.className='msg err';
-  if(!text){ err.textContent='اول متن یا لینک رو بنویس.'; err.classList.add('show'); return; }
-  var bytes=qrUtf8(text);
-  var version=0;
-  for(var v=1;v<=10;v++){
-    var capBits=QR_SPEC[v].data*8;
-    var need=4+(v<=9?8:16)+bytes.length*8;
-    if(need<=capBits){ version=v; break; }
-  }
-  if(!version){ err.textContent='متن خیلی طولانیه و توی QR جا نمی‌شه؛ کوتاه‌ترش کن.'; err.classList.add('show'); return; }
-  var codewords=qrDataBytes(bytes,version);
-  var best=null, bestPen=Infinity;
-  for(var m=0;m<8;m++){
-    var trial=qrBuild(version,codewords,m);
-    var p=qrPenalty(trial);
-    if(p<bestPen){ bestPen=p; best=trial; }
-  }
-  var size=best.length, quiet=4, total=size+quiet*2;
-  var scale=Math.max(2, Math.floor(264/total));
-  var cv=document.getElementById('qrCanvas');
-  cv.width=total*scale; cv.height=total*scale;
-  var ctx=cv.getContext('2d');
-  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,cv.width,cv.height);
-  ctx.fillStyle='#000000';
-  for(var y=0;y<size;y++) for(var x=0;x<size;x++)
-    if(best[y][x]) ctx.fillRect((x+quiet)*scale,(y+quiet)*scale,scale,scale);
-  cv.classList.remove('hidden');
-  document.getElementById('qrDownload').classList.remove('hidden');
-  haptic();
+function toggleSound(){
+  soundOn=!soundOn;
+  document.getElementById('soundBtn').textContent=soundOn?'🔊':'🔇';
+  if(audio&&audio._gain)audio._gain.gain.value=soundOn?0.035:0;
+  if(soundOn&&playing)startAmbient();
 }
-function downloadQR(){
-  var cv=document.getElementById('qrCanvas');
-  var a=document.createElement('a'); a.href=cv.toDataURL('image/png'); a.download='walter-qr.png'; a.click();
-}
+renderActors(SCENES[0]);
 
-/* ---------- COUNTER ---------- */
-function doCount(){
-  var t=document.getElementById('countText').value;
-  var words=t.trim()? t.trim().split(/\s+/).length : 0;
-  var sent=t.trim()? t.split(/[.!?؟۔\n]+/).filter(function(s){return s.trim();}).length : 0;
-  document.getElementById('cntWords').textContent=faNum(words);
-  document.getElementById('cntChars').textContent=faNum(t.length);
-  document.getElementById('cntNoSpace').textContent=faNum(t.replace(/\s/g,'').length);
-  document.getElementById('cntSent').textContent=faNum(sent);
-}
-
-/* ---------- PASSWORD ---------- */
-document.getElementById('pwOpts').addEventListener('click',function(e){
-  var b=e.target.closest('.chip'); if(b) b.classList.toggle('on');
-});
-function genPassword(){
-  var sets={lower:'abcdefghijklmnopqrstuvwxyz',upper:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',digit:'0123456789',symbol:'!@#$%^&*()-_=+'};
-  var pool='';
-  var chips=document.querySelectorAll('#pwOpts .chip.on');
-  for(var i=0;i<chips.length;i++) pool+=sets[chips[i].getAttribute('data-k')];
-  if(!pool){ toast('حداقل یه نوع حرف رو روشن کن'); return; }
-  var len=parseInt(document.getElementById('pwLen').value,10)||16;
-  var arr=new Uint32Array(len);
-  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr); else for(var j=0;j<len;j++) arr[j]=Math.floor(Math.random()*4294967296);
-  var pw=''; for(var k=0;k<len;k++) pw+=pool[arr[k]%pool.length];
-  document.getElementById('pwOut').textContent=pw;
-}
-
-/* ---------- CALCULATOR ---------- */
-var C={cur:'0',prev:null,op:null,fresh:true};
-function calcDisp(){ document.getElementById('calcDisp').textContent=C.cur; }
-function calcNum(n){
-  if(C.fresh){ C.cur=(n==='.'?'0.':n); C.fresh=false; }
-  else { if(n==='.' && C.cur.indexOf('.')!==-1) return; C.cur=(C.cur==='0'&&n!=='.')? n : C.cur+n; }
-  calcDisp();
-}
-function calcApply(a,b,op){
-  if(op==='+') return a+b; if(op==='-') return a-b; if(op==='*') return a*b;
-  if(op==='/') return b===0? NaN : a/b; if(op==='%') return a*b/100; return b;
-}
-function calcOp(op){
-  var v=parseFloat(C.cur);
-  if(C.prev!==null && C.op && !C.fresh){ var r=calcApply(C.prev,v,C.op); C.prev=isNaN(r)?0:r; C.cur=String(Math.round(C.prev*1e10)/1e10); }
-  else C.prev=v;
-  C.op=op; C.fresh=true; calcDisp();
-}
-function calcEq(){
-  if(C.prev===null||!C.op) return;
-  var r=calcApply(C.prev,parseFloat(C.cur),C.op);
-  C.cur=isNaN(r)? 'خطا' : String(Math.round(r*1e10)/1e10);
-  C.prev=null; C.op=null; C.fresh=true; calcDisp();
-}
-function calcClear(){ C={cur:'0',prev:null,op:null,fresh:true}; calcDisp(); }
-function calcBack(){ if(!C.fresh){ C.cur=C.cur.length>1? C.cur.slice(0,-1):'0'; calcDisp(); } }
-
-/* ---------- ANIME ---------- */
-var AN=null;
-var palettes=[
-  {sky:['#2b3a67','#4a3a6b'],c1:'#2aabee',c2:'#ef5350',hair1:'#ffd94d',hair2:'#22242e',name:'غروب بنفش'},
-  {sky:['#0f3057','#14666b'],c1:'#2fbf71',c2:'#f5b942',hair1:'#ffffff',hair2:'#7c4a21',name:'دریای عمیق'},
-  {sky:['#571845','#900c3f'],c1:'#ef7ac8',c2:'#7c6cff',hair1:'#2b2b3a',hair2:'#ffead6',name:'شب سرخ'},
-  {sky:['#203040','#3d5a80'],c1:'#f5b942',c2:'#2aabee',hair1:'#3a2a1a',hair2:'#ffd94d',name:'بارون و فولاد'},
-  {sky:['#1a3a1a','#5a7a2a'],c1:'#ffd94d',c2:'#2fbf71',hair1:'#101010',hair2:'#c0c0c0',name:'جنگل مه'}
-];
-function fighterSVG(color,hair,flip){
-  var dir=flip?-1:1;
-  return '<svg viewBox="0 0 110 150" style="transform:scaleX('+dir+')">'+
-  '<circle cx="55" cy="26" r="17" fill="#f2c9a0"/>'+
-  '<path d="M38 24 Q40 4 55 5 Q72 5 72 26 Q72 14 60 15 Q44 16 38 24Z" fill="'+hair+'"/>'+
-  '<circle cx="49" cy="27" r="2.2" fill="#14161c"/><circle cx="61" cy="27" r="2.2" fill="#14161c"/>'+
-  '<path d="M55 34 L55 40" stroke="#d89a6a" stroke-width="2"/>'+
-  '<path d="M47 62 Q55 68 63 62" stroke="#14161c" stroke-width="2" fill="none"/>'+
-  '<path d="M40 46 L70 46 L74 92 L36 92 Z" fill="'+color+'"/>'+
-  '<rect x="36" y="66" width="38" height="6" fill="#14161c" opacity=".55"/>'+
-  '<path d="M40 50 L18 74 L24 80 L42 62Z" fill="'+color+'"/>'+
-  '<path d="M70 50 L92 40 L96 47 L74 62Z" fill="'+color+'"/>'+
-  '<path d="M92 40 L108 30 L110 35 L96 47Z" fill="#dfe6f2"/>'+
-  '<circle cx="20" cy="77" r="5" fill="#f2c9a0"/><circle cx="94" cy="44" r="5" fill="#f2c9a0"/>'+
-  '<path d="M44 92 L40 132 L50 132 L53 96Z" fill="#23263a"/><path d="M66 92 L72 132 L62 132 L59 96Z" fill="#23263a"/>'+
-  '<rect x="36" y="132" width="16" height="6" rx="2" fill="#0e0f16"/><rect x="60" y="132" width="16" height="6" rx="2" fill="#0e0f16"/>'+
-  '<circle cx="55" cy="56" r="5" fill="#ffffff" opacity=".85"/></svg>';
-}
-function animeData(){
-  return {
-    scene:document.getElementById('anScene').value.trim(),
-    c1:document.getElementById('anC1').value.trim(),
-    c2:document.getElementById('anC2').value.trim(),
-    loc:document.getElementById('anLoc').value.trim(),
-    p1:document.getElementById('anP1').value.trim(),
-    p2:document.getElementById('anP2').value.trim()
-  };
-}
-function buildAnime(){
-  var d=animeData(); var err=document.getElementById('anErr'); err.className='msg err';
-  if(!d.scene||!d.c1||!d.c2){ err.textContent='صحنه و اسم هر دو شخصیت رو بنویس تا داستان ساخته بشه.'; err.classList.add('show'); return; }
-  if(!d.loc) d.loc='شهری زیر آسمون شب';
-  if(!d.p1) d.p1='قدرت نور — «من برای بقیه می‌جنگم!»';
-  if(!d.p2) d.p2='قدرت سایه — «راهت از همین‌جا بسته‌ست!»';
-  d.pal=pick(palettes); d.variant=rnd(1,9999);
-  AN=d;
-  var titles=['قسمت ۱: ','فصل تازه: ','آغاز ',''];
-  document.getElementById('stageEp').textContent=pick(titles)+d.scene;
-  document.getElementById('stageLoc').textContent=d.loc;
-  var stage=document.getElementById('stage');
-  stage.style.background='linear-gradient(180deg,'+d.pal.sky[0]+' 0%,'+d.pal.sky[1]+' 55%,#1c1626 56%,#14101d 100%)';
-  document.getElementById('fighter1').innerHTML='<div class="idle-bob">'+fighterSVG(d.pal.c1,d.pal.hair1,false)+'</div><div class="fname">'+d.c1+'</div><div class="fhp"><i id="fhp1" style="width:100%"></i></div>';
-  document.getElementById('fighter2').innerHTML='<div class="idle-bob">'+fighterSVG(d.pal.c2,d.pal.hair2,true)+'</div><div class="fname">'+d.c2+'</div><div class="fhp"><i id="fhp2" style="width:100%"></i></div>';
-  document.getElementById('bubble1').textContent=d.c1+': '+d.p1;
-  document.getElementById('bubble2').textContent=d.c2+': '+d.p2;
-  document.getElementById('bubble1').classList.remove('show');
-  document.getElementById('bubble2').classList.remove('show');
-  buildPanels(d);
-  document.getElementById('animeResult').classList.remove('hidden');
-  document.getElementById('animeResult').scrollIntoView({behavior:'smooth',block:'start'});
-  haptic();
-}
-function panelIcon(kind,color){
-  var paths={
-    start:'<circle cx="24" cy="24" r="14"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6"/>',
-    meet:'<circle cx="16" cy="18" r="6"/><circle cx="32" cy="18" r="6"/><path d="M6 40c0-6 4-9 10-9s10 3 10 9M22 40c0-6 4-9 10-9s10 3 10 9"/>',
-    clash:'<path d="M24 4 L28 18 L42 10 L31 22 L44 26 L30 29 L38 42 L25 33 L22 46 L19 32 L6 40 L15 27 L2 24 L17 21 L10 8 L21 18Z"/>',
-    end:'<path d="M8 40 L24 8 L40 40 Z"/><circle cx="24" cy="30" r="4"/>'
-  };
-  return '<svg viewBox="0 0 48 48" fill="none" stroke="'+color+'" stroke-width="2.4">'+(paths[kind]||paths.start)+'</svg>';
-}
-function buildPanels(d){
-  var openers=[
-    'در '+d.loc+'، سکوت سنگینی برقراره. '+d.c1+' وارد صحنه می‌شه؛ همه می‌دونن امشب، شبِ «'+d.scene+'» ـه.',
-    'دوربین روی '+d.loc+' می‌چرخه. باد می‌وزه و '+d.c1+' قدم به صحنه می‌ذاره. قراره «'+d.scene+'» شروع بشه.'
-  ];
-  var meets=[
-    d.c2+' جلوش سبز می‌شه و با صدای محکم می‌گه: «'+d.p2+'» هوا یخ می‌زنه؛ هیچ‌کدوم قصد عقب‌کشیدن ندارن.',
-    'از دل سایه‌ها '+d.c2+' بیرون میاد: «'+d.p2+'» '+d.c1+' فقط لبخند می‌زنه و آماده می‌شه.'
-  ];
-  var clashs=[
-    d.c1+' جواب می‌ده: «'+d.p1+'» دو قدرت به هم می‌خورن؛ زمین می‌لرزه و نورِ برخورد، کل '+d.loc+' رو روشن می‌کنه.',
-    '«'+d.p1+'» این جواب '+d.c1+' ـه. حمله‌ها پشت سر هم رد و بدل می‌شن و هر ضربه از قبلی سنگین‌تره.'
-  ];
-  var ends=[
-    'گرد و خاک که می‌خوابه، هر دو نفس‌نفس می‌زنن. نتیجه این نبرد هنوز معلوم نیست... ادامه در قسمت بعد.',
-    'آخرین ضربه، سکوت رو برمی‌گردونه به '+d.loc+'. '+d.c1+' و '+d.c2+' به هم نگاه می‌کنن؛ احترام، جای خشم رو گرفته. پایان قسمت.'
-  ];
-  var data=[
-    {k:'start',c:'#2aabee',t:pick(openers)},
-    {k:'meet',c:'#ef7ac8',t:pick(meets)},
-    {k:'clash',c:'#f5b942',t:pick(clashs)},
-    {k:'end',c:'#2fbf71',t:pick(ends)}
-  ];
-  var html='';
-  for(var i=0;i<data.length;i++){
-    html+='<div class="panel"><div class="pnum">پنل '+faNum(i+1)+'</div><div class="pvis" style="background:#141826">'+panelIcon(data[i].k,data[i].c)+'</div><p>'+data[i].t.replace(/</g,'&lt;')+'</p></div>';
-  }
-  document.getElementById('panels').innerHTML=html;
-}
-var fighting=false;
-function playFight(){
-  if(!AN){ toast('اول داستان رو بساز'); return; }
-  if(fighting) return; fighting=true;
-  var stage=document.getElementById('stage');
-  var b1=document.getElementById('bubble1'), b2=document.getElementById('bubble2');
-  var hp1=document.getElementById('fhp1'), hp2=document.getElementById('fhp2');
-  hp1.style.width='100%'; hp2.style.width='100%';
-  b1.classList.add('show'); haptic();
-  setTimeout(function(){ b1.classList.remove('show'); b2.classList.add('show'); },1700);
-  setTimeout(function(){
-    b2.classList.remove('show');
-    stage.classList.add('fighting');
-    var imp=document.getElementById('impact'); imp.classList.remove('go'); void imp.offsetWidth;
-    setTimeout(function(){ imp.classList.add('go'); stage.classList.add('shake'); haptic(); },450);
-    hp1.style.width=rnd(35,60)+'%'; hp2.style.width=rnd(30,55)+'%';
-  },3400);
-  setTimeout(function(){ stage.classList.remove('fighting','shake'); fighting=false; toast('مبارزه تموم شد؛ برنده رو پنل آخر می‌گه: ادامه دارد'); },5200);
-}
-function animeText(){
-  if(!AN) return '';
-  return 'درخواست ساخت ویدیوی انیمه برای والتر:\n'+
-  'عنوان قسمت: '+AN.scene+'\nمکان: '+AN.loc+'\n'+
-  'شخصیت اول: '+AN.c1+' — جمله/قدرت: '+AN.p1+'\n'+
-  'شخصیت دوم: '+AN.c2+' — جمله/قدرت: '+AN.p2+'\n'+
-  'سبک صحنه: '+AN.pal.name+'\nلطفاً از این صحنه یه ویدیوی واقعی بساز.';
-}
-function copyAnimeText(){
-  if(!AN){ toast('اول داستان رو بساز'); return; }
-  copyText(animeText(),'متن صحنه کپی شد؛ تو چت والتر بچسبونش');
-}
-function downloadPoster(){
-  if(!AN){ toast('اول داستان رو بساز'); return; }
-  var c=document.createElement('canvas'); c.width=1080; c.height=1350;
-  var x=c.getContext('2d');
-  var g=x.createLinearGradient(0,0,0,1350);
-  g.addColorStop(0,AN.pal.sky[0]); g.addColorStop(.55,AN.pal.sky[1]); g.addColorStop(.56,'#1c1626'); g.addColorStop(1,'#0d0a14');
-  x.fillStyle=g; x.fillRect(0,0,1080,1350);
-  x.fillStyle='#f7e8b0'; x.beginPath(); x.arc(920,150,58,0,7); x.fill();
-  x.fillStyle='#ffffff'; x.font='900 62px Tahoma'; x.textAlign='center';
-  wrapText(x,AN.scene,540,150,940,76);
-  x.font='700 34px Tahoma'; x.fillStyle='#ffd94d';
-  x.fillText(AN.loc,540,300);
-  drawPosterFighter(x,300,880,AN.pal.c1,AN.pal.hair1,1);
-  drawPosterFighter(x,780,880,AN.pal.c2,AN.pal.hair2,-1);
-  x.font='900 46px Tahoma'; x.fillStyle='#fff';
-  x.fillText(AN.c1,300,1120); x.fillText(AN.c2,780,1120);
-  x.font='900 54px Tahoma'; x.fillStyle='#ffd94d'; x.fillText('VS',540,900);
-  x.font='400 28px Tahoma'; x.fillStyle='#c6cde0';
-  wrapText(x,'"'+AN.p1+'"',300,1200,440,40);
-  wrapText(x,'"'+AN.p2+'"',780,1200,440,40);
-  var a=document.createElement('a'); a.href=c.toDataURL('image/png'); a.download='walter-anime-poster.png'; a.click();
-  toast('پوستر دانلود شد');
-}
-function wrapText(x,text,cx,y,maxW,lh){
-  var words=String(text).split(' '); var line=''; var lines=[];
-  for(var i=0;i<words.length;i++){ var t=line? line+' '+words[i] : words[i];
-    if(x.measureText(t).width>maxW && line){ lines.push(line); line=words[i]; } else line=t; }
-  if(line) lines.push(line);
-  for(var j=0;j<lines.length;j++) x.fillText(lines[j],cx,y+j*lh);
-  return y+lines.length*lh;
-}
-function drawPosterFighter(x,cx,cy,color,hair,dir){
-  x.save(); x.translate(cx,cy); x.scale(dir,1);
-  x.fillStyle='#f2c9a0'; x.beginPath(); x.arc(0,-150,52,0,7); x.fill();
-  x.fillStyle=hair; x.beginPath(); x.arc(0,-168,54,Math.PI,0); x.fill(); x.fillRect(-54,-168,108,26);
-  x.fillStyle=color; x.beginPath(); x.moveTo(-42,-92); x.lineTo(42,-92); x.lineTo(56,80); x.lineTo(-56,80); x.closePath(); x.fill();
-  x.fillStyle='#14161c'; x.globalAlpha=.55; x.fillRect(-56,-10,112,16); x.globalAlpha=1;
-  x.strokeStyle=color; x.lineWidth=20; x.beginPath(); x.moveTo(44,-70); x.lineTo(110,-110); x.stroke();
-  x.strokeStyle='#dfe6f2'; x.lineWidth=9; x.beginPath(); x.moveTo(110,-110); x.lineTo(168,-146); x.stroke();
-  x.strokeStyle='#23263a'; x.lineWidth=24; x.beginPath(); x.moveTo(-22,80); x.lineTo(-30,190); x.stroke();
-  x.beginPath(); x.moveTo(22,80); x.lineTo(34,190); x.stroke();
-  x.restore();
-}
-
-/* ---------- Walter online (MQTT over secure WebSocket) ---------- */
-var WALTER_NS = 'walterapp-2deda105d0e86460189e1c0f';
-function mqttPacket(type, payload){
-  var out=[type], n=payload.length;
-  do { var d=n%128; n=Math.floor(n/128); if(n>0) d|=128; out.push(d); } while(n>0);
+var WALTER_NS='walterapp-2deda105d0e86460189e1c0f';
+function mqttPacket(type,payload){
+  var out=[type],n=payload.length;
+  do{var d=n%128;n=Math.floor(n/128);if(n>0)d|=128;out.push(d);}while(n>0);
   return new Uint8Array(out.concat(Array.prototype.slice.call(payload)));
 }
 function mqttStr(s){
   var b=new TextEncoder().encode(s);
-  return [Math.floor(b.length/256), b.length%256].concat(Array.prototype.slice.call(b));
+  return [Math.floor(b.length/256),b.length%256].concat(Array.prototype.slice.call(b));
 }
-function askWalter(kind, text, outEl, btn){
-  outEl.classList.remove('hidden');
-  outEl.textContent='والتر دارد جواب می‌دهد…';
-  if(btn) btn.disabled=true;
+function askWalter(text,onDone){
   var jobId='j'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
-  var ws, done=false, retry=null, buf=new Uint8Array(0);
-  function finish(msg){ if(done) return; done=true; clearInterval(retry);
-    outEl.textContent=msg; if(btn) btn.disabled=false; try{ws.close();}catch(e){} }
-  try { ws=new WebSocket('wss://broker.emqx.io:8084/mqtt','mqtt'); }
-  catch(e){ finish('اتصال به والتر برقرار نشد. اینترنتت رو چک کن و دوباره بزن.'); return; }
+  var ws,done=false,retry=null,buf=new Uint8Array(0);
+  function finish(msg){if(done)return;done=true;clearInterval(retry);try{ws.close();}catch(e){}onDone(msg);}
+  try{ws=new WebSocket('wss://broker.emqx.io:8084/mqtt','mqtt');}
+  catch(e){finish(null);return;}
   ws.binaryType='arraybuffer';
-  var payload=JSON.stringify({id:jobId, kind:kind, text:text,
-    initData:(tg && tg.initData) ? tg.initData : ''});
+  var payload=JSON.stringify({id:jobId,kind:'anime-next',text:text,initData:(tg&&tg.initData)?tg.initData:''});
   function publishJob(){
     if(ws.readyState===1)
-      ws.send(mqttPacket(0x30, mqttStr(WALTER_NS+'/jobs')
-        .concat(Array.prototype.slice.call(new TextEncoder().encode(payload)))));
+      ws.send(mqttPacket(0x30,mqttStr(WALTER_NS+'/jobs').concat(Array.prototype.slice.call(new TextEncoder().encode(payload)))));
   }
   ws.onopen=function(){
-    var cid='walter-page-'+Math.random().toString(36).slice(2,10);
-    ws.send(mqttPacket(0x10, mqttStr('MQTT').concat([4,2,0,60]).concat(mqttStr(cid))));
+    var cid='walter-anime-'+Math.random().toString(36).slice(2,10);
+    ws.send(mqttPacket(0x10,mqttStr('MQTT').concat([4,2,0,60]).concat(mqttStr(cid))));
   };
   ws.onmessage=function(ev){
     var data=new Uint8Array(ev.data);
-    var all=new Uint8Array(buf.length+data.length); all.set(buf); all.set(data,buf.length); buf=all;
+    var all=new Uint8Array(buf.length+data.length);all.set(buf);all.set(data,buf.length);buf=all;
     while(buf.length>=2){
-      var type=buf[0]>>4, i=1, mult=1, len=0, d;
-      do { if(i>=buf.length) return; d=buf[i++]; len+=(d&127)*mult; mult*=128; } while(d&128);
-      if(buf.length < i+len) return;
-      var body=buf.slice(i,i+len); buf=buf.slice(i+len);
+      var type=buf[0]>>4,i=1,mult=1,len=0,d;
+      do{if(i>=buf.length)return;d=buf[i++];len+=(d&127)*mult;mult*=128;}while(d&128);
+      if(buf.length<i+len)return;
+      var body=buf.slice(i,i+len);buf=buf.slice(i+len);
       if(type===2){
         ws.send(mqttPacket(0x82,[0,1].concat(mqttStr(WALTER_NS+'/ans/'+jobId)).concat([0])));
-      } else if(type===9){
-        publishJob(); retry=setInterval(publishJob,6000);
-      } else if(type===3){
+      }else if(type===9){
+        publishJob();retry=setInterval(publishJob,6000);
+      }else if(type===3){
         var tl=body[0]*256+body[1];
         var msg=new TextDecoder().decode(body.slice(2+tl));
-        try { var o=JSON.parse(msg);
-          if(o.status==='done') finish(o.text);
-          else if(o.status==='error') finish(o.text);
-          else outEl.textContent='والتر دارد جواب می‌دهد…';
-        } catch(e){}
+        try{var o=JSON.parse(msg);
+          if(o.status==='done')finish(o.text);
+          else if(o.status==='error')finish(o.text);
+        }catch(e){}
       }
     }
   };
-  ws.onerror=function(){ if(!done) outEl.textContent='والتر دارد جواب می‌دهد…'; };
-  setTimeout(function(){ finish('جواب والتر دیر شد. یه بار دیگه بفرست.'); }, 300000);
+  setTimeout(function(){finish(null);},300000);
 }
-function walterAsk(){
-  var t=document.getElementById('askText').value.trim();
-  var out=document.getElementById('askOut');
-  if(!t){ out.classList.remove('hidden'); out.textContent='اول سؤالت رو بنویس.'; return; }
-  askWalter('ask', t, out, document.getElementById('askBtn'));
+function setWish(t){document.getElementById('wish').value=t;document.getElementById('wish').focus();}
+function playFreshScene(text){
+  var nameMap={'والتر':'walter','مصطفی':'mostafa','زینب':'zainab','یسنا':'yasna','M':'m','GM':'gm','محمد':'mohammad','🥇':'gold'};
+  var lines=text.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+  var title='صحنه تازه',beats=[];
+  lines.forEach(function(l){
+    var m=l.match(/^عنوان\s*[:：]\s*(.+)$/);
+    if(m){title=m[1];return;}
+    var d=l.match(/^([^:：]{1,14})\s*[:：]\s*(.+)$/);
+    if(d&&nameMap[d[1].trim()])beats.push({who:d[1].trim(),key:nameMap[d[1].trim()],line:d[2].trim()});
+    else beats.push({who:'راوی',key:null,line:l});
+  });
+  if(!beats.length)return;
+  beats=beats.slice(0,6);
+  SCENES=beats.map(function(b,i){
+    var others=Object.keys(CAST).filter(function(k){return k!==b.key;});
+    var actors=b.key?[[b.key,'pos-r'],[others[i%others.length],'pos-l']]:[['walter','pos-c']];
+    return {bg:i%2?'cosmos':'gate',portal:true,actors:actors,who:b.who,talk:b.key,fx:title,fxColor:'#ff5c9e',line:b.line};
+  });
+  document.querySelector('.epTag').textContent='قسمت تازه';
+  document.getElementById('titleCard').classList.add('hide');
+  window.scrollTo({top:0,behavior:'smooth'});
+  showScene(0);setPlaying(true);
 }
-function walterTranslate(){
-  var t=document.getElementById('srcText').value.trim();
-  var out=document.getElementById('transOut');
-  if(!t){ out.classList.remove('hidden'); out.textContent='اول متن رو بنویس.'; return; }
-  var src=document.getElementById('srcLang').selectedOptions[0].textContent;
-  var tgt=document.getElementById('tgtLang').selectedOptions[0].textContent;
-  askWalter('translate',
-    'این متن رو از '+src+' به '+tgt+' ترجمه کن و فقط خود ترجمه رو بده:\n'+t,
-    out, document.getElementById('translateBtn'));
-}
-function walterTextGen(){
-  var topic=document.getElementById('topicInput').value.trim();
-  var out=document.getElementById('genOut');
-  if(!topic){ out.classList.remove('hidden'); out.textContent='اول موضوع رو بنویس.'; return; }
-  var tone=document.getElementById('toneSelect').selectedOptions[0].textContent;
-  askWalter('textgen',
-    'برای موضوع «'+topic+'» با لحن '+tone+' اینا رو بساز: یه کپشن، یه ایده داستان، یه متن کوتاه و چند اسم پیشنهادی. هر کدوم رو با اسم خودش جدا کن.',
-    out, document.getElementById('genBtn'));
-}
-function walterAnime(){
-  var scene=document.getElementById('anScene').value.trim();
-  var out=document.getElementById('animeOut');
-  if(!scene){ out.classList.remove('hidden'); out.textContent='اول صحنه رو بنویس.'; return; }
-  var c1=document.getElementById('anC1').value.trim(), c2=document.getElementById('anC2').value.trim();
-  var loc=document.getElementById('anLoc').value.trim();
-  var p1=document.getElementById('anP1').value.trim(), p2=document.getElementById('anP2').value.trim();
-  askWalter('anime',
-    'یه داستان انیمه‌ای کامل و جذاب از این صحنه بنویس: '+scene+
-    (c1?'\nشخصیت اول: '+c1:'')+(c2?'\nشخصیت دوم: '+c2:'')+
-    (loc?'\nمکان: '+loc:'')+(p1?'\nجمله یا قدرت شخصیت اول: '+p1:'')+
-    (p2?'\nجمله یا قدرت شخصیت دوم: '+p2:''),
-    out, document.getElementById('animeWalterBtn'));
+function sendWish(){
+  var t=document.getElementById('wish').value.trim();
+  var out=document.getElementById('answer'),btn=document.getElementById('sendBtn');
+  out.classList.add('show');
+  if(!t){out.textContent='اول بگو قسمت بعدی چی بشه.';return;}
+  btn.disabled=true;
+  out.innerHTML='<span class="st">والتر دارد قسمت را می‌سازد…</span>\nدرخواستت آنلاین رسید پیش خود والتر. همین‌جا صبر کن، صحنه تازه داخل همین برنامه برمی‌گرده.';
+  var prompt='تو برنامه «انیمه زنده گروه» هستی و خودت آنلاین داخل برنامه‌ای. قسمت بعدی انیمه گروه را بساز. '
+    +'درخواست عضو گروه: '+t+'\n'
+    +'شخصیت‌ها: والتر، مصطفی، زینب، یسنا، M، GM، محمد. '
+    +'جواب را دقیقاً این‌طوری بده: خط اول «عنوان: ...» و بعد ۴ تا ۶ خط دیالوگ، هر خط به شکل «نام: دیالوگ» با نام یکی از شخصیت‌ها. '
+    +'دیالوگ‌ها فارسی عامیانه و زنده و خنده‌دار یا هیجانی باشند و داستان قسمت اول را ادامه بدهند. هیچ توضیح اضافه‌ای بیرون این قالب نده.';
+  askWalter(prompt,function(ans){
+    btn.disabled=false;
+    if(!ans){out.textContent='جواب والتر دیر شد. یه بار دیگه بفرست.';return;}
+    out.textContent=ans;
+    playFreshScene(ans);
+  });
 }
 </script>
 </body>
